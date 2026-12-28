@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="MX">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="mx-envio-vol — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Mexico domestic courier volumetric weight (L*W*H/5000) vs scale weight, prepaid guide tier, and oversize surcharge checker for Estafeta, FedEx MX, DHL MX, and Paquetexpress.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="mx-envio-vol">
-  <meta property="og:description" content="mx-envio-vol — a simple offline counter for phones, tablets and desktops.">
-  <title>mx-envio-vol</title>
+  <meta property="og:title" content="MX Parcel Vol Weight Calc">
+  <meta property="og:description" content="Calculate Mexico domestic courier volumetric weight (L*W*H/5000), billable kg, and oversize surcharge alerts offline.">
+  <title>MX Parcel Vol Weight Calc</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,36 +17,248 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
   <script defer src="./versions.js"></script>
   <!-- /web:head -->
 </head>
-<body>
+<body data-mobile-tab="calc">
   <main>
-    <header>
-      <strong dir="ltr">mx-envio-vol</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">MX Parcel Vol Weight Calc</strong>
+          <span class="region-badge" data-text="regionBadge">MX Domestic</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; MX Courier Rules" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReviewBanner" class="law-banner" role="status" hidden>
+      <svg class="inline-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3z"/><path d="M12 10v4"/><circle cx="12" cy="17" r="1"/></svg>
+      <span data-text="lawReviewWarning">Tariff reference year (2025–2026) review date reached. Verify latest carrier guides; calculator stays open.</span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button id="tabCalc" type="button" role="tab" aria-selected="true" data-tab="calc" data-text="tabCalc">Calculator</button>
+      <button id="tabCarriers" type="button" role="tab" aria-selected="false" data-tab="carriers" data-text="tabCarriers">Couriers &amp; Limits</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="inputCard" class="card input-card" data-pane="calc" aria-label="Parcel inputs">
+        <div class="field">
+          <span class="label" data-text="carrierLabel">Primary courier</span>
+          <div class="carrier-grid" role="group" aria-label="Primary courier">
+            <button type="button" class="seg-btn" data-carrier="estafeta" aria-pressed="true">Estafeta</button>
+            <button type="button" class="seg-btn" data-carrier="fedex" aria-pressed="false">FedEx MX</button>
+            <button type="button" class="seg-btn" data-carrier="dhl" aria-pressed="false">DHL MX</button>
+            <button type="button" class="seg-btn" data-carrier="paquetexpress" aria-pressed="false">Paquetexpress</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="dimsLabel">Box dimensions (cm)</span>
+          <div class="dims-grid">
+            <label class="dim-box" for="lengthInput">
+              <span data-text="lengthLabel">Length</span>
+              <div class="input-unit">
+                <input id="lengthInput" type="number" inputmode="decimal" size="1" min="0" max="500" step="0.5" value="45" dir="ltr">
+                <span class="unit-tag" dir="ltr">cm</span>
+              </div>
+            </label>
+            <label class="dim-box" for="widthInput">
+              <span data-text="widthLabel">Width</span>
+              <div class="input-unit">
+                <input id="widthInput" type="number" inputmode="decimal" size="1" min="0" max="500" step="0.5" value="35" dir="ltr">
+                <span class="unit-tag" dir="ltr">cm</span>
+              </div>
+            </label>
+            <label class="dim-box" for="heightInput">
+              <span data-text="heightLabel">Height</span>
+              <div class="input-unit">
+                <input id="heightInput" type="number" inputmode="decimal" size="1" min="0" max="500" step="0.5" value="25" dir="ltr">
+                <span class="unit-tag" dir="ltr">cm</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="weight-guide-grid">
+          <label class="field" for="weightInput">
+            <span class="label" data-text="weightLabel">Scale weight (kg)</span>
+            <div class="input-unit">
+              <input id="weightInput" type="number" inputmode="decimal" size="1" min="0" max="500" step="0.1" value="3.5" dir="ltr">
+              <span class="unit-tag" dir="ltr">kg</span>
+            </div>
+          </label>
+          <label class="field" for="guideSelect">
+            <span class="label" data-text="guideLabel">Prepaid guide tier</span>
+            <select id="guideSelect">
+              <option value="0" data-text="guideNoneOpt">None</option>
+              <option value="1">1 kg</option>
+              <option value="3">3 kg</option>
+              <option value="5" selected>5 kg</option>
+              <option value="10">10 kg</option>
+              <option value="15">15 kg</option>
+              <option value="20">20 kg</option>
+              <option value="30">30 kg</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="presetsLabel">Quick examples</span>
+          <div class="preset-grid" role="group" aria-label="Quick examples">
+            <button type="button" class="preset-btn" data-preset="shoebox" data-text="presetShoebox">Shoebox 32×22×12</button>
+            <button type="button" class="preset-btn" data-preset="ecommerce" data-text="presetEcommerce">Standard 45×35×25</button>
+            <button type="button" class="preset-btn" data-preset="oversize" data-text="presetOversize">Long 125×40×30</button>
+            <button type="button" class="preset-btn" data-preset="heavy" data-text="presetHeavy">Heavy 60×50×40</button>
+          </div>
+        </div>
+
+        <details id="advancedRules" class="adv-details">
+          <summary data-text="advancedSummary">Rounding &amp; extra-kg fee options</summary>
+          <div class="adv-body">
+            <label class="field" for="roundingSelect">
+              <span class="label" data-text="roundingLabel">Weight rounding</span>
+              <select id="roundingSelect">
+                <option value="ceil" data-text="roundCeil">Next whole kg (MX std)</option>
+                <option value="half" data-text="roundHalf">0.5 kg step</option>
+                <option value="exact" data-text="roundExact">Exact (no rounding)</option>
+              </select>
+            </label>
+            <label class="field" for="extraFeeInput">
+              <span class="label" data-text="extraFeeLabel">Extra kg rate (MXN, optional)</span>
+              <div class="input-unit">
+                <input id="extraFeeInput" type="number" inputmode="decimal" size="1" min="0" max="10000" step="1" value="0" dir="ltr">
+                <span class="unit-tag" dir="ltr">MXN</span>
+              </div>
+            </label>
+          </div>
+        </details>
+
+        <div class="action-row">
+          <button id="copySummary" type="button" class="btn-primary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copySummary">Copy summary</span>
+          </button>
+          <button id="printBtn" type="button" class="btn-secondary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>
+            <span data-text="printSheet">Print A4</span>
+          </button>
+          <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Clear</button>
+        </div>
+      </section>
+
+      <section id="heroCard" class="card hero-card" data-pane="calc" aria-live="polite">
+        <div class="print-head">
+          <strong data-text="printTitle">MX Domestic Parcel Volumetric &amp; Surcharge Sheet</strong>
+          <p id="printInputsLine" class="num"></p>
+        </div>
+
+        <div class="hero-head">
+          <span class="label" data-text="heroLabel">Billable Weight</span>
+          <span id="winnerBadge" class="status-pill">Volumetric governs</span>
+        </div>
+
+        <div class="hero-metric-row">
+          <output id="heroOutput" class="num" dir="ltr">8 kg</output>
+          <span id="heroCarrierTag" class="carrier-tag" dir="ltr">Estafeta</span>
+        </div>
+        <div id="heroSub" class="sub-metric num" dir="ltr"></div>
+
+        <div class="ratio-bars" aria-hidden="true">
+          <div class="ratio-row">
+            <span data-text="barScale">Scale</span>
+            <div class="bar-track"><div id="scaleBar" class="bar-fill is-scale"></div></div>
+            <strong id="scaleBarVal" class="num" dir="ltr">3.50 kg</strong>
+          </div>
+          <div class="ratio-row">
+            <span data-text="barVol">Volumetric</span>
+            <div class="bar-track"><div id="volBar" class="bar-fill is-vol"></div></div>
+            <strong id="volBarVal" class="num" dir="ltr">7.88 kg</strong>
+          </div>
+        </div>
+
+        <div class="breakdown-grid">
+          <div class="bd-cell">
+            <span data-text="bdScale">Scale weight</span>
+            <strong id="bdScaleVal" class="num" dir="ltr">3.50 kg</strong>
+          </div>
+          <div class="bd-cell">
+            <span data-text="bdVol">Volumetric (÷5000)</span>
+            <strong id="bdVolVal" class="num accent-text" dir="ltr">7.88 kg</strong>
+          </div>
+          <div class="bd-cell">
+            <span data-text="bdGirth">L + 2(W+H)</span>
+            <strong id="bdGirthVal" class="num" dir="ltr">165 cm</strong>
+          </div>
+        </div>
+
+        <div id="guideVerdict" class="verdict-strip is-warn"></div>
+        <div id="surchargeAlert" class="alert-strip is-ok"></div>
+      </section>
+
+      <section id="carriersCard" class="card carriers-card" data-pane="carriers">
+        <div class="section-head">
+          <div>
+            <h2 class="card-title" data-text="compareTitle">Mexico Domestic Couriers (2025–2026)</h2>
+            <p class="muted" data-text="compareSub">Click a row to inspect that carrier's thresholds</p>
+          </div>
+        </div>
+        <div class="carrier-table-head" aria-hidden="true">
+          <span data-text="colCarrier">Courier</span>
+          <span data-text="colBilled">Billed</span>
+          <span data-text="colStatus">Status</span>
+        </div>
+        <div id="carrierList" class="carrier-list" role="group" aria-label="Mexico Domestic Couriers"></div>
+        <div class="rules-foot">
+          <h3 class="rules-title" data-text="rulesTitle">MX Domestic Reference Limits</h3>
+          <p class="rules-text" data-text="rulesFormulaNote"></p>
+          <p class="rules-text" data-text="rulesLimitsNote"></p>
+        </div>
+      </section>
+
+      <p id="disclaimerMain" class="disclaimer" data-pane="both" data-text="disclaimerShort"></p>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; MX Courier Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
-    <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+
+    <div class="dialog-top-controls">
+      <div class="lang-row">
+        <label for="language" data-text="language">Language</label>
+        <select id="language" aria-label="Language"></select>
+      </div>
+      <button id="share" type="button" data-text="share">Share</button>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="helpFormulaTitle">Mexico Domestic Volumetric Formula</h3>
+      <p data-text="helpFormulaBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="helpOversizeTitle">Oversize &amp; Prepaid Guide Checks</h3>
+      <p data-text="helpOversizeBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="helpRegionTitle">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="helpRegionBody"></p>
+    </section>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -68,6 +280,7 @@
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
@@ -77,6 +290,10 @@
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
 </body>
 </html>

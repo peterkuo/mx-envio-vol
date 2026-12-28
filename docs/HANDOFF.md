@@ -1,41 +1,60 @@
 # mx-envio-vol 接手紀錄
 
-## 施工前查核與適用條件
+## 專案定位與地區標記
+- **產品名稱**：MX Parcel Vol Weight Calc（中文：墨西哥國內快遞體積重試算）
+- **Slug / Repo**：`mx-envio-vol` / `peterkuo/mx-envio-vol`（**待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 directory-queue**）
+- **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，ISO 3166-1 alpha-2 地區代碼：**`MX`**（`index.html` 標記 `data-region="MX"`，公開清單 `webApps` 標記 `data-region="MX"`）。
+- **語系政策**：Beta 期產品內文 UI 提供 `es` + `en`（不支援之首選語系回退 `en`）；`#language` 依 R127 收折進「？」頂端，保持 `<header>` 手機單行 `44px`；`tools/directory-names.json` 已填齊全 18 語系簡短名稱並附墨西哥地區標示（轉正式版摘 `Beta` 前須補齊全 18 語系 UI 與 Persona QA）。
+- **目前版本**：`v001 · Beta`（`version.js` 為 `v001`，頁首純文字低調顯示 `v001 · Beta by TaiOne`）。
+- **R053 分享歸類**：純個人試算工具，依 R053 將 `#share` 置於「？」彈窗頂端，主頁守住極簡（僅保留複製摘要與列印 A4），`#moreApps` 固定置於「？」底部。
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+## 核心功能與計算引擎（`calc.js`）
+- **標準常數 `LAW_META`（R130）**：`region: 'MX'`、`taxYear: '2025-2026'`、`effectiveFrom: '2025-01-01'`、`reviewDue: '2027-01-01'`、`authority: 'PROFECO / SICT & Guías Nacionales (Estafeta, FedEx MX, DHL MX, Paquetexpress)'`、`officialUrl: 'https://www.gob.mx/profeco'`。超期自動顯示 `#lawReviewBanner` 低調黃色警示條並維持開放試算。
+- **零尾差整數運算**：尺寸轉整數 `0.1 mm`（`mm`）、實重轉整數公克（`g`）、超重單價轉整數分幣（`centavos`）、跨年度檢查採用 `Date.UTC()`。
+- **4 家國內快遞比較**：Estafeta、FedEx MX、DHL MX、Paquetexpress 皆採 `L×W×H÷5000`，依各業者規則檢核單邊上限（120/121 cm）、FedEx 第 2 邊（76 cm）、長＋雙周長 `L+2(W+H)`（300/330 cm）、重貨處理（30/31.5 kg）與單件上限（60/68/70 kg），支援「整公斤進位 / 0.5 kg / 精確」三種模式及預付運單階級（1–30 kg）檢查。
 
-## 預覽編號
+## 18 語系公開清單一句話自然簡介草稿（R040）
+- `en`: Calculate Mexico domestic courier volumetric weight (L×W×H÷5000), prepaid guide overages, and oversize flags for Estafeta, FedEx MX, DHL MX, and Paquetexpress.
+- `zh-TW`: 墨西哥國內快遞（Estafeta、FedEx MX、DHL MX、Paquetexpress）體積重（L×W×H÷5000）、預付運單級距與超規附加費試算。
+- `zh-CN`: 墨西哥国内快递（Estafeta、FedEx MX、DHL MX、Paquetexpress）体积重（L×W×H÷5000）、预付面单档位与超规附加费试算。
+- `ja`: メキシコ国内宅配（Estafeta・FedEx MX・DHL MX・Paquetexpress）の容積重量（L×W×H÷5000）とサイズ超過目安をオフライン試算。
+- `ko`: 멕시코 국내 택배(Estafeta, FedEx MX, DHL MX, Paquetexpress) 부피무게(L×W×H÷5000)와 규격 초과 기준을 오프라인으로 계산합니다.
+- `es`: Calcula el peso volumétrico (L×A×H÷5000), exceso en guía prepagada y alertas de sobredimensión para Estafeta, FedEx MX, DHL MX y Paquetexpress en México.
+- `pt`: Calcule peso volumétrico (L×L×A÷5000), excesso em guia pré-paga e alertas de sobredimensão para envios domésticos no México.
+- `fr`: Calculez le poids volumétrique (L×l×H÷5000), le dépassement de bordereau et les seuils hors format des transporteurs nationaux au Mexique.
+- `de`: Berechnet Volumengewicht (L×B×H÷5000), Prepaid-Paketstufen und Übermaß-Zuschläge für mexikanische Inlandspakete offline.
+- `it`: Calcola peso volumetrico (L×P×H÷5000), soglie prepagate e avvisi fuori misura per i corrieri nazionali in Messico.
+- `ru`: Расчёт объёмного веса (Д×Ш×В÷5000), лимитов предоплаченных накладных и негабарита для служб доставки по Мексике.
+- `tr`: Meksika içi kargo gönderileri için hacim ağırlığı (E×B×Y÷5000), ön ödemeli kademe ve aşım uyarılarını çevrimdışı hesaplayın.
+- `ar`: احسب الوزن الحجمي (الطول×العرض×الارتفاع÷5000) وحدود الشحنات الزائدة لشركات الشحن المحلية في المكسيك دون اتصال.
+- `hi`: मेक्सिको घरेलू कूरियर (Estafeta, FedEx MX, DHL MX, Paquetexpress) के लिए वॉल्यूमेट्रिक वजन (L×W×H÷5000) और ओवरसाइज़ जांचें।
+- `bn`: মেক্সিকো ডোমেস্টিক কুরিয়ারের জন্য ভলিউমেট্রিক ওজন (L×W×H÷5000), প্রিপেইড গাইড সীমা ও ওভারসাইজ সতর্কতা অফলাইনে হিসাব করুন।
+- `id`: Hitung berat volumetrik (P×L×T÷5000), batas resi prabayar, dan peringatan ukuran berlebih untuk kurir domestik Meksiko secara luring.
+- `vi`: Tính trọng lượng thể tích (D×R×C÷5000), mức phiếu trả trước và cảnh báo quá khổ cho chuyển phát nội địa Mexico ngoại tuyến.
+- `th`: คำนวณน้ำหนักปริมาตร (ก×ย×ส÷5000) เกณฑ์ใบปะหน้าล่วงหน้า และคำเตือนขนาดเกินสำหรับขนส่งภายในประเทศเม็กซิโกแบบออฟไลน์
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+## 本機預覽、測試與共用庫品質閘門指令
+```powershell
+node tools/icons.mjs
+node tools/prepare-preview.mjs
+node --test tools/verify.mjs
+node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs mx-envio-vol --strict
+node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs mx-envio-vol
+```
 
-## 歷史版本
+## GitHub 儲存庫、Pages 與公開目錄狀態
+- **本機 Git**：已初始化 `main` 分支並完成乾淨本機提交（`v001 · Beta`）。
+- **待辦（GH 單線解耦）**：**待 GH 發布員統一建倉（`peterkuo/mx-envio-vol`，Public）、推送 `main`、啟用 GitHub Pages（`main` `/` 根目錄）與投遞 `directory-queue`（標註 `data-region="MX"`、`Beta` 標籤）**。
+- **預計 Pages 正式網址**：`https://peterkuo.github.io/mx-envio-vol/`
+- **Local 測試清單**：已透過 `catalog.mjs --add mx-envio-vol "MX Parcel Vol Weight Calc"` 登記。
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
-
-## 正式站瀏覽統計
-
-- 使用 taione 的 GoatCounter，限定正式站 /mx-envio-vol/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 mx-envio-vol 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+## 已測項目與結果
+- **評審團 2.1（獨立唯讀雙端實測）**：
+  - 第 1 輪 `87 / 100`：揪出 `@media screen` 包住 `[hidden]` 導致列印漏出 `#lawReviewBanner`、`0.5 kg` 進位模式下超重費與 `heavyHandling` 邊界計算不一致兩項 P1 及對齊微瑕，已全部修繕。
+  - 第 2 輪複驗：**`94 / 100`（零 P0/P1，R105 / R110 / R099 / R053 / R127 / R130 / R170 全 Pass）**，並順手補齊 3 項 P2（`weight-guide-grid` 垂直對齊、`#carrierList` 原生 `<button>` 無障礙語意、彈窗 `.dialog-head` 捲動釘選與 `half` 摘要格式一致）。
+- `node tools/icons.mjs`：PASS（產出訂製等角箱體 180/192/512 PNG）
+- `node tools/prepare-preview.mjs`：PASS（`v001`，建置 `offline.html`）
+- `node --test tools/verify.mjs`：20/20 PASS（含 `LAW_META`、`Date.UTC` 跨年度檢查、體積重整數邊界、FedEx 第 2 邊 >76 cm、`0.5 kg` 超重費、`[es, en]` 語系回退、R127 頂列規則、18 語 `directory-names.json`、雙導流白名單與 SW 一致性）
+- `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs mx-envio-vol --strict`：PASS（0 error, 0 warn）
+- `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs mx-envio-vol`：PASS（8/8 gates）
+- 無頭 Edge CDP 實機截圖巡檢（`1280×800` 桌機 `shRatio=1.00` + `390×844` 手機雙分頁 `shRatio=1.36/1.00` + 頂列 `44px`）：0 console/page errors、0 水平溢位、全按鈕 ≥ 44×44px。

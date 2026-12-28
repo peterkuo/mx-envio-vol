@@ -1,115 +1,1066 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="MX">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="mx-envio-vol — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Mexico domestic courier volumetric weight (L*W*H/5000) vs scale weight, prepaid guide tier, and oversize surcharge checker for Estafeta, FedEx MX, DHL MX, and Paquetexpress.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="mx-envio-vol">
-  <meta property="og:description" content="mx-envio-vol — a simple offline counter for phones, tablets and desktops.">
-  <title>mx-envio-vol</title>
+  <meta property="og:title" content="MX Parcel Vol Weight Calc">
+  <meta property="og:description" content="Calculate Mexico domestic courier volumetric weight (L*W*H/5000), billable kg, and oversize surcharge alerts offline.">
+  <title>MX Parcel Vol Weight Calc</title>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
-[hidden] { display: none !important; }
-/* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #ece9df;
+  --ink: #242f28;
+  --muted: #58655c;
+  --accent: #2f5746;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6eee9;
+  --warn: #8a5612;
+  --warn-soft: #fbf1de;
+  --danger: #922b2b;
+  --danger-soft: #faeaea;
+  --line: #dcd9cd;
+  --radius: 14px;
+  --tap-min: 44px;
+  --top-gap: 36px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+  :root { --top-gap: clamp(12px, 2.2svh, 24px); }
 }
 @media (max-width: 600px) {
-  :root { --top-gap: 12px }
+  :root { --top-gap: 10px; }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 20px; }
 }
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto; user-select:text; -webkit-user-select:text; pointer-events:auto; white-space:nowrap }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:min(7.4rem,100%); max-width:100%; white-space:nowrap }
-.lang-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:.75rem }
-.lang-row label { font-weight:600; flex:0 0 auto }
-.lang-row #language { flex:1 1 auto; min-width:min(7.4rem,100%); max-width:100% }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#share { display:block; width:100%; margin-top:.75rem; background:var(--line,#e5e5dc); overflow-wrap:anywhere }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-.footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:.25rem }
-.footer-links a { min-height:44px; display:inline-flex; align-items:center }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
 
-#update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+* { box-sizing: border-box; }
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
-#toast { display:none; position:fixed; inset:max(14px,env(safe-area-inset-top,0px)) auto auto 50%; transform:translateX(-50%); margin:0; padding:10px 16px; border:0; border-radius:999px; background:var(--ink); color:var(--surface); font-size:.94rem; max-width:min(92vw,24rem); text-align:center; box-shadow:0 6px 20px #0003; pointer-events:none; opacity:0; transition:opacity .18s ease }
-#toast:popover-open, #toast.show { display:block; opacity:1 }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(18px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 70rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+  min-height: 44px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.title-row strong {
+  font-size: clamp(0.95rem, 3.6vw, 1.12rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.region-badge {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 0.78rem;
+  line-height: 1.15;
+  color: var(--muted);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.beta-tag { font-weight: 500; }
+.byline { opacity: 0.88; }
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 0.12s ease, background-color 0.12s ease;
+}
+
+button:active { filter: brightness(0.92); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#help {
+  flex-shrink: 0;
+  font-weight: 700;
+  padding: 0 14px;
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.law-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  border: 1px solid #e6cfa0;
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+
+.inline-ico, .btn-ico {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 13px;
+}
+
+.tabs button {
+  background: transparent;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+
+.tabs button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 2px #00000014;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 11px 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+}
+
+.carrier-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 8px 10px;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.dims-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.dim-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+}
+
+.dim-box > span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.input-unit {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 8px 0 10px;
+  min-height: var(--tap-min);
+}
+
+.input-unit:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px #2f574626;
+}
+
+.input-unit input {
+  width: 0;
+  flex: 1 1 0%;
+  min-width: 0;
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  padding: 4px 0;
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.unit-tag {
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.weight-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  min-width: 0;
+}
+
+select {
+  width: 100%;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 8px 10px;
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.preset-btn {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 8px;
+  text-align: center;
+}
+
+.adv-details {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.adv-details summary {
+  min-height: var(--tap-min);
+  display: flex;
+  align-items: center;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.adv-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+@media (max-width: 420px) {
+  .action-row { flex-wrap: wrap; }
+}
+
+.action-row button {
+  font-size: 0.86rem;
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  flex: 1.2 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.btn-secondary {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+
+.btn-ghost {
+  flex: 0 0 auto;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Hero Results */
+.hero-card { gap: 7px; }
+
+.print-head { display: none; }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill.is-warn { background: var(--warn-soft); color: var(--warn); }
+
+.hero-metric-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#heroOutput {
+  font-size: clamp(1.85rem, 4.5vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.carrier-tag {
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.num { font-variant-numeric: tabular-nums; }
+.accent-text { color: var(--accent); }
+
+.ratio-bars {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.ratio-row {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) 4.8rem;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.ratio-row > span { color: var(--muted); font-weight: 600; }
+.ratio-row > strong { text-align: end; }
+
+.bar-track {
+  height: 9px;
+  background: var(--surface-alt);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  transition: width 0.18s ease;
+}
+.bar-fill.is-scale { background: #7f8d84; }
+.bar-fill.is-vol { background: var(--accent); }
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 9px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+}
+
+.bd-cell span { font-size: 0.74rem; color: var(--muted); }
+.bd-cell strong { font-size: 0.92rem; }
+
+.verdict-strip, .alert-strip {
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.32;
+}
+
+.verdict-strip.is-ok, .alert-strip.is-ok {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.verdict-strip.is-warn, .alert-strip.is-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.verdict-strip.is-over, .alert-strip.is-over {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.verdict-strip.is-neutral {
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+/* Carrier Comparison Matrix */
+.card-title { margin: 0; font-size: 1rem; }
+.card-subtitle { margin: 0; font-size: 0.94rem; }
+.muted { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+
+.carrier-table-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) 4.4rem 5.8rem;
+  gap: 8px;
+  padding: 0 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.carrier-table-head span:last-child {
+  text-align: end;
+}
+
+.carrier-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.carrier-row-btn {
+  width: 100%;
+  min-height: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) 4.4rem 5.8rem;
+  align-items: center;
+  gap: 8px;
+  text-align: start;
+  padding: 5px 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+
+.carrier-row-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.carrier-row-btn[aria-pressed="true"] .cr-badge {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.cr-name strong { display: block; font-size: 0.88rem; }
+.cr-name small { display: block; font-size: 0.74rem; color: var(--muted); line-height: 1.25; }
+.cr-billed { font-weight: 700; font-size: 0.92rem; }
+
+.cr-badge {
+  justify-self: end;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.cr-badge.is-ok { background: var(--accent-soft); color: var(--accent); }
+.cr-badge.is-warn { background: var(--warn-soft); color: var(--warn); }
+.cr-badge.is-over { background: var(--danger-soft); color: var(--danger); }
+
+.rules-foot {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+
+.rules-title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.rules-text {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.disclaimer {
+  margin: 0;
+  padding: 8px 11px;
+  background: var(--surface-alt);
+  border-radius: 11px;
+  font-size: 0.78rem;
+  line-height: 1.38;
+  color: var(--muted);
+}
+
+/* Mobile 2-tab switching (< 920px, screen only so print stays complete) */
+@media screen and (max-width: 919px) {
+  body[data-mobile-tab="calc"] [data-pane="carriers"] { display: none; }
+  body[data-mobile-tab="carriers"] [data-pane="calc"] { display: none; }
+  #heroCard { order: 1; }
+  #inputCard { order: 2; }
+  #carriersCard { order: 1; }
+  #disclaimerMain { order: 2; }
+}
+
+/* Desktop 2-column 1-screen layout */
+@media (min-width: 920px) {
+  .tabs { display: none; }
+  .workspace {
+    grid-template-columns: minmax(340px, 415px) minmax(0, 1fr);
+    gap: 12px 16px;
+    align-items: start;
+  }
+  #inputCard {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+  }
+  #heroCard {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  #carriersCard {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  #disclaimerMain {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .carrier-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .carrier-table-head { display: none; }
+}
+
+/* Help Dialog */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d; }
+
+.dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  padding-block: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+dialog h2 { margin: 0; font-size: 1.12rem; }
+dialog h3 { margin: 14px 0 4px; font-size: 0.95rem; }
+dialog p { margin: 4px 0 8px; font-size: 0.88rem; line-height: 1.48; }
+
+.dialog-top-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+  margin-top: 12px;
+}
+
+.lang-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.lang-row label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.lang-row #language { min-width: min(7.4rem, 100%); max-width: 100%; }
+
+#share {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.help-section {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 4px;
+}
+
+#offline { display: block; margin-top: 12px; text-align: center; text-decoration: none; }
+footer { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; font-size: 0.88rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); }
+
+#update[hidden] { display: none; }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--surface-alt); margin-top: 10px; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.9rem; }
+
+#versions { margin-block: 14px; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; color: var(--accent); }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.88rem; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.82rem; color: var(--muted); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--surface-alt); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; }
+
+/* Toast (R098/R154) */
+#toast {
+  position: fixed;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.88rem;
+  max-width: min(92vw, 25rem);
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+#toast:not(:popover-open):not(.show) { display: none; }
+#toast:popover-open, #toast.show { display: inline-flex; opacity: 1; }
+#toast.has-action { pointer-events: auto; }
+.toast-undo {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* A4 Print Layout (R161) */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff; color: #111; padding: 0; display: block; }
+  main { width: 100%; display: block; }
+  .topbar, .tabs, #inputCard, dialog, #toast { display: none !important; }
+  .workspace { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .card { break-inside: avoid; border: 1px solid #ccc; background: #fff; }
+  .print-head { display: block; border-bottom: 1px solid #ccc; padding-bottom: 8px; margin-bottom: 6px; }
+  .print-head p { margin: 4px 0 0; font-size: 0.9rem; color: #333; }
+  #heroCard, #carriersCard, #disclaimerMain { display: grid !important; }
+  .carrier-row-btn { border: 1px solid #ccc; background: #fff; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
-<body>
+<body data-mobile-tab="calc">
   <main>
-    <header>
-      <strong dir="ltr">mx-envio-vol</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">MX Parcel Vol Weight Calc</strong>
+          <span class="region-badge" data-text="regionBadge">MX Domestic</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; MX Courier Rules" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReviewBanner" class="law-banner" role="status" hidden>
+      <svg class="inline-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3z"/><path d="M12 10v4"/><circle cx="12" cy="17" r="1"/></svg>
+      <span data-text="lawReviewWarning">Tariff reference year (2025–2026) review date reached. Verify latest carrier guides; calculator stays open.</span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button id="tabCalc" type="button" role="tab" aria-selected="true" data-tab="calc" data-text="tabCalc">Calculator</button>
+      <button id="tabCarriers" type="button" role="tab" aria-selected="false" data-tab="carriers" data-text="tabCarriers">Couriers &amp; Limits</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="inputCard" class="card input-card" data-pane="calc" aria-label="Parcel inputs">
+        <div class="field">
+          <span class="label" data-text="carrierLabel">Primary courier</span>
+          <div class="carrier-grid" role="group" aria-label="Primary courier">
+            <button type="button" class="seg-btn" data-carrier="estafeta" aria-pressed="true">Estafeta</button>
+            <button type="button" class="seg-btn" data-carrier="fedex" aria-pressed="false">FedEx MX</button>
+            <button type="button" class="seg-btn" data-carrier="dhl" aria-pressed="false">DHL MX</button>
+            <button type="button" class="seg-btn" data-carrier="paquetexpress" aria-pressed="false">Paquetexpress</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="dimsLabel">Box dimensions (cm)</span>
+          <div class="dims-grid">
+            <label class="dim-box" for="lengthInput">
+              <span data-text="lengthLabel">Length</span>
+              <div class="input-unit">
+                <input id="lengthInput" type="number" inputmode="decimal" size="1" min="0" max="500" step="0.5" value="45" dir="ltr">
+                <span class="unit-tag" dir="ltr">cm</span>
+              </div>
+            </label>
+            <label class="dim-box" for="widthInput">
+              <span data-text="widthLabel">Width</span>
+              <div class="input-unit">
+                <input id="widthInput" type="number" inputmode="decimal" size="1" min="0" max="500" step="0.5" value="35" dir="ltr">
+                <span class="unit-tag" dir="ltr">cm</span>
+              </div>
+            </label>
+            <label class="dim-box" for="heightInput">
+              <span data-text="heightLabel">Height</span>
+              <div class="input-unit">
+                <input id="heightInput" type="number" inputmode="decimal" size="1" min="0" max="500" step="0.5" value="25" dir="ltr">
+                <span class="unit-tag" dir="ltr">cm</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="weight-guide-grid">
+          <label class="field" for="weightInput">
+            <span class="label" data-text="weightLabel">Scale weight (kg)</span>
+            <div class="input-unit">
+              <input id="weightInput" type="number" inputmode="decimal" size="1" min="0" max="500" step="0.1" value="3.5" dir="ltr">
+              <span class="unit-tag" dir="ltr">kg</span>
+            </div>
+          </label>
+          <label class="field" for="guideSelect">
+            <span class="label" data-text="guideLabel">Prepaid guide tier</span>
+            <select id="guideSelect">
+              <option value="0" data-text="guideNoneOpt">None</option>
+              <option value="1">1 kg</option>
+              <option value="3">3 kg</option>
+              <option value="5" selected>5 kg</option>
+              <option value="10">10 kg</option>
+              <option value="15">15 kg</option>
+              <option value="20">20 kg</option>
+              <option value="30">30 kg</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="presetsLabel">Quick examples</span>
+          <div class="preset-grid" role="group" aria-label="Quick examples">
+            <button type="button" class="preset-btn" data-preset="shoebox" data-text="presetShoebox">Shoebox 32×22×12</button>
+            <button type="button" class="preset-btn" data-preset="ecommerce" data-text="presetEcommerce">Standard 45×35×25</button>
+            <button type="button" class="preset-btn" data-preset="oversize" data-text="presetOversize">Long 125×40×30</button>
+            <button type="button" class="preset-btn" data-preset="heavy" data-text="presetHeavy">Heavy 60×50×40</button>
+          </div>
+        </div>
+
+        <details id="advancedRules" class="adv-details">
+          <summary data-text="advancedSummary">Rounding &amp; extra-kg fee options</summary>
+          <div class="adv-body">
+            <label class="field" for="roundingSelect">
+              <span class="label" data-text="roundingLabel">Weight rounding</span>
+              <select id="roundingSelect">
+                <option value="ceil" data-text="roundCeil">Next whole kg (MX std)</option>
+                <option value="half" data-text="roundHalf">0.5 kg step</option>
+                <option value="exact" data-text="roundExact">Exact (no rounding)</option>
+              </select>
+            </label>
+            <label class="field" for="extraFeeInput">
+              <span class="label" data-text="extraFeeLabel">Extra kg rate (MXN, optional)</span>
+              <div class="input-unit">
+                <input id="extraFeeInput" type="number" inputmode="decimal" size="1" min="0" max="10000" step="1" value="0" dir="ltr">
+                <span class="unit-tag" dir="ltr">MXN</span>
+              </div>
+            </label>
+          </div>
+        </details>
+
+        <div class="action-row">
+          <button id="copySummary" type="button" class="btn-primary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copySummary">Copy summary</span>
+          </button>
+          <button id="printBtn" type="button" class="btn-secondary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>
+            <span data-text="printSheet">Print A4</span>
+          </button>
+          <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Clear</button>
+        </div>
+      </section>
+
+      <section id="heroCard" class="card hero-card" data-pane="calc" aria-live="polite">
+        <div class="print-head">
+          <strong data-text="printTitle">MX Domestic Parcel Volumetric &amp; Surcharge Sheet</strong>
+          <p id="printInputsLine" class="num"></p>
+        </div>
+
+        <div class="hero-head">
+          <span class="label" data-text="heroLabel">Billable Weight</span>
+          <span id="winnerBadge" class="status-pill">Volumetric governs</span>
+        </div>
+
+        <div class="hero-metric-row">
+          <output id="heroOutput" class="num" dir="ltr">8 kg</output>
+          <span id="heroCarrierTag" class="carrier-tag" dir="ltr">Estafeta</span>
+        </div>
+        <div id="heroSub" class="sub-metric num" dir="ltr"></div>
+
+        <div class="ratio-bars" aria-hidden="true">
+          <div class="ratio-row">
+            <span data-text="barScale">Scale</span>
+            <div class="bar-track"><div id="scaleBar" class="bar-fill is-scale"></div></div>
+            <strong id="scaleBarVal" class="num" dir="ltr">3.50 kg</strong>
+          </div>
+          <div class="ratio-row">
+            <span data-text="barVol">Volumetric</span>
+            <div class="bar-track"><div id="volBar" class="bar-fill is-vol"></div></div>
+            <strong id="volBarVal" class="num" dir="ltr">7.88 kg</strong>
+          </div>
+        </div>
+
+        <div class="breakdown-grid">
+          <div class="bd-cell">
+            <span data-text="bdScale">Scale weight</span>
+            <strong id="bdScaleVal" class="num" dir="ltr">3.50 kg</strong>
+          </div>
+          <div class="bd-cell">
+            <span data-text="bdVol">Volumetric (÷5000)</span>
+            <strong id="bdVolVal" class="num accent-text" dir="ltr">7.88 kg</strong>
+          </div>
+          <div class="bd-cell">
+            <span data-text="bdGirth">L + 2(W+H)</span>
+            <strong id="bdGirthVal" class="num" dir="ltr">165 cm</strong>
+          </div>
+        </div>
+
+        <div id="guideVerdict" class="verdict-strip is-warn"></div>
+        <div id="surchargeAlert" class="alert-strip is-ok"></div>
+      </section>
+
+      <section id="carriersCard" class="card carriers-card" data-pane="carriers">
+        <div class="section-head">
+          <div>
+            <h2 class="card-title" data-text="compareTitle">Mexico Domestic Couriers (2025–2026)</h2>
+            <p class="muted" data-text="compareSub">Click a row to inspect that carrier's thresholds</p>
+          </div>
+        </div>
+        <div class="carrier-table-head" aria-hidden="true">
+          <span data-text="colCarrier">Courier</span>
+          <span data-text="colBilled">Billed</span>
+          <span data-text="colStatus">Status</span>
+        </div>
+        <div id="carrierList" class="carrier-list" role="group" aria-label="Mexico Domestic Couriers"></div>
+        <div class="rules-foot">
+          <h3 class="rules-title" data-text="rulesTitle">MX Domestic Reference Limits</h3>
+          <p class="rules-text" data-text="rulesFormulaNote"></p>
+          <p class="rules-text" data-text="rulesLimitsNote"></p>
+        </div>
+      </section>
+
+      <p id="disclaimerMain" class="disclaimer" data-pane="both" data-text="disclaimerShort"></p>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; MX Courier Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
-    <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+
+    <div class="dialog-top-controls">
+      <div class="lang-row">
+        <label for="language" data-text="language">Language</label>
+        <select id="language" aria-label="Language"></select>
+      </div>
+      <button id="share" type="button" data-text="share">Share</button>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="helpFormulaTitle">Mexico Domestic Volumetric Formula</h3>
+      <p data-text="helpFormulaBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="helpOversizeTitle">Oversize &amp; Prepaid Guide Checks</h3>
+      <p data-text="helpOversizeBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="helpRegionTitle">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="helpRegionBody"></p>
+    </section>
+
     <p data-text="fixedVersion"></p>
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
@@ -139,16 +1090,109 @@ SOFTWARE.</pre></details>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
 <script>
 const RELEASE = 'v001';
 </script>
 <script>
 'use strict';
 
+// (A)-class Mexico-specific app: UI supports Spanish (es) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
 const messages = {
   "en": {
     "name": "English",
+    "appTitle": "MX Parcel Vol Weight Calc",
+    "regionBadge": "MX Domestic",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & MX Courier Rules",
+    "close": "Close",
+    "tabCalc": "Calculator",
+    "tabCarriers": "Couriers & Limits",
+    "lawReviewWarning": "Tariff reference year (2025–2026) review date reached. Verify latest carrier guides; calculator stays open.",
+    "heroLabel": "Billable Weight",
+    "heroExact": "Exact max: {exact} kg · Vol diff: {diff}",
+    "heroEmpty": "Enter dimensions and scale weight",
+    "winnerVol": "Volumetric governs (+{diff} kg)",
+    "winnerScale": "Scale governs (+{diff} kg)",
+    "winnerTie": "Volumetric = Scale",
+    "winnerEmpty": "Ready",
+    "bdScale": "Scale weight",
+    "bdVol": "Volumetric (÷5000)",
+    "bdGirth": "L + 2(W+H)",
+    "barScale": "Scale",
+    "barVol": "Volumetric",
+    "guideWithin": "Within {guide} kg prepaid guide ({free} kg spare)",
+    "guideOver": "Exceeds {guide} kg guide by +{over} kg",
+    "guideOverFee": "Exceeds {guide} kg guide by +{over} kg (~{fee} MXN est. extra)",
+    "guideNone": "No prepaid guide selected · Volume: {vol} cm³",
+    "alertOk": "Standard parcel size & weight for {carrier} (no oversize flag).",
+    "alertWarn": "Handling / oversize check on {carrier}: {reasons}",
+    "alertOver": "Exceeds {carrier} standard parcel limits (pallet/freight): {reasons}",
+    "reasonOversizeSide": "Longest side > {max} cm",
+    "reasonOversizeSecondSide": "2nd side > {max} cm",
+    "reasonOversizeGirth": "L + 2(W+H) > {max} cm",
+    "reasonHeavyHandling": "Weight > {max} kg (heavy handling)",
+    "reasonOverMaxWeight": "Weight > {max} kg max parcel",
+    "reasonOverHardSide": "Length > {max} cm max parcel",
+    "carrierLabel": "Primary courier",
+    "dimsLabel": "Box dimensions (cm)",
+    "lengthLabel": "Length",
+    "widthLabel": "Width",
+    "heightLabel": "Height",
+    "weightLabel": "Scale weight (kg)",
+    "guideLabel": "Prepaid guide tier",
+    "guideNoneOpt": "None",
+    "presetsLabel": "Quick examples",
+    "presetShoebox": "Shoebox 32×22×12",
+    "presetEcommerce": "Standard 45×35×25",
+    "presetOversize": "Long 125×40×30",
+    "presetHeavy": "Heavy 60×50×40",
+    "advancedSummary": "Rounding & extra-kg fee options",
+    "roundingLabel": "Weight rounding",
+    "roundCeil": "Next whole kg (MX std)",
+    "roundHalf": "0.5 kg step",
+    "roundExact": "Exact (no rounding)",
+    "extraFeeLabel": "Extra kg rate (MXN, optional)",
+    "copySummary": "Copy summary",
+    "printSheet": "Print A4",
+    "loadSample": "Sample",
+    "reset": "Clear",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select text from screen.",
+    "resetDone": "Cleared inputs.",
+    "sampleLoaded": "Loaded standard e-commerce parcel.",
+    "undo": "Undo",
+    "compareTitle": "Mexico Domestic Couriers (2025–2026)",
+    "compareSub": "Click a row to inspect that carrier's thresholds",
+    "colCarrier": "Courier",
+    "colBilled": "Billed",
+    "colStatus": "Status",
+    "statusOk": "Standard",
+    "statusWarn": "Surcharge",
+    "statusOver": "Max/Pallet",
+    "rulesTitle": "MX Domestic Reference Limits",
+    "rulesFormulaNote": "Formula: (L × W × H in cm) ÷ 5000. Carriers bill the greater of scale weight or volumetric weight, typically rounded up to the next full kilogram.",
+    "rulesLimitsNote": "Typical thresholds: Estafeta / DHL MX / Paquetexpress flag >120 cm length, L+2(W+H) >300 cm, or >30 kg heavy handling (max 60–70 kg/piece). FedEx MX flags >121 cm, 2nd side >76 cm, L+2(W+H) >330 cm, or >31.5 kg (max 68 kg).",
+    "printTitle": "MX Domestic Parcel Volumetric & Surcharge Sheet",
+    "printInputs": "Parcel: {l} × {w} × {h} cm · Scale: {wt} kg · Volume: {vol} cm³",
+    "disclaimerShort": "Local estimate only (MX 2025–2026 carrier guides). Not official carrier billing, legal, or tax advice. Confirm final rates with Estafeta/FedEx/DHL/Paquetexpress or PROFECO.",
+    "helpFormulaTitle": "Mexico Domestic Volumetric Formula",
+    "helpFormulaBody": "Estafeta, FedEx México, DHL Express México, and Paquetexpress all use the IATA divisor 5000: (Length × Width × Height in cm) ÷ 5000 = Volumetric kg. Whichever is higher between scale weight and volumetric weight becomes your billable weight.",
+    "helpOversizeTitle": "Oversize & Prepaid Guide Checks",
+    "helpOversizeBody": "Selecting a prepaid guide tier (1–30 kg) checks whether volumetric weight pushes your parcel into extra-kg overages. Dimensional flags alert you before drop-off when boxes exceed 120/121 cm, 2nd side >76 cm (FedEx), L+2(W+H) >300/330 cm, or 30/31.5 kg.",
+    "helpRegionTitle": "Applicable Region & Disclaimer",
+    "helpRegionBody": "Built exclusively for Mexico (MX) domestic shipping rules (2025–2026 tariff reference). Calculations run 100% locally in your browser with zero uploads. Results are estimates for reference only—not official legal, tax, or carrier billing advice. Always verify current surcharges directly with your courier or PROFECO.",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
     "pastTitle": "Version history",
     "pastCurrent": "Current version",
     "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
@@ -158,10 +1202,6 @@ const messages = {
     "pastLoading": "Loading…",
     "pastEmpty": "No earlier versions available.",
     "pastUnavailable": "Connect to the internet and reopen version history to retry.",
-    "language": "Language",
-    "auto": "Automatic",
-    "help": "Help",
-    "close": "Close",
     "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
     "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
     "download": "Download offline HTML",
@@ -171,640 +1211,132 @@ const messages = {
     "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
     "feedback": "Report issue / suggestion / wish",
-    "moreApps": "More apps by TaiOne ↗",
-    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
-    "share": "Share",
-    "shareCopied": "Link copied.",
-    "shareFailed": "Unable to share or copy the link.",
-    "clear": "Clear",
     "checkUpdate": "Check for updates and install",
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
-  },
-  "zh-TW": {
-    "name": "繁體中文",
-    "pastTitle": "歷史版本",
-    "pastCurrent": "目前版本",
-    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
-    "openPast": "開啟",
-    "savePast": "下載",
-    "pastAll": "顯示全部版本",
-    "pastLoading": "載入中…",
-    "pastEmpty": "目前沒有可用的舊版。",
-    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
-    "language": "語言",
-    "auto": "自動偵測",
-    "help": "使用說明",
-    "close": "關閉",
-    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
-    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
-    "download": "下載離線版 HTML",
-    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
-    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
-    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
-    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
-    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
-    "feedback": "回報問題／建議／敲碗",
-    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
-    "share": "分享",
-    "shareCopied": "已複製連結。",
-    "shareFailed": "無法分享或複製連結。",
-    "clear": "清除",
-    "checkUpdate": "檢查更新並安裝",
-    "checking": "檢查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
-  },
-  "zh-CN": {
-    "name": "简体中文",
-    "pastTitle": "历史版本",
-    "pastCurrent": "当前版本",
-    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
-    "openPast": "打开",
-    "savePast": "下载",
-    "pastAll": "显示全部版本",
-    "pastLoading": "正在加载…",
-    "pastEmpty": "暂无可用的旧版。",
-    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
-    "language": "语言",
-    "auto": "自动检测",
-    "help": "使用说明",
-    "close": "关闭",
-    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
-    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
-    "download": "下载离线版 HTML",
-    "browserUpdates": "浏览器每次打开时自动检查并更新。",
-    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
-    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
-    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
-    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
-    "feedback": "反馈问题／建议／许愿",
-    "moreApps": "查看 TaiOne 的其他应用 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
-    "share": "分享",
-    "shareCopied": "已复制链接。",
-    "shareFailed": "无法分享或复制链接。",
-    "clear": "清除",
-    "checkUpdate": "检查更新并安装",
-    "checking": "检查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
-  },
-  "ja": {
-    "name": "日本語",
-    "pastTitle": "バージョン履歴",
-    "pastCurrent": "現在のバージョン",
-    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
-    "openPast": "開く",
-    "savePast": "ダウンロード",
-    "pastAll": "すべてのバージョンを表示",
-    "pastLoading": "読み込み中…",
-    "pastEmpty": "利用できる旧版はありません。",
-    "pastUnavailable": "接続を確認して履歴を開き直してください。",
-    "language": "言語",
-    "auto": "自動",
-    "help": "使い方",
-    "close": "閉じる",
-    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
-    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
-    "download": "オフライン版 HTML を保存",
-    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
-    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
-    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
-    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
-    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
-    "feedback": "不具合報告・ご提案・リクエスト",
-    "moreApps": "TaiOne の他のアプリを見る ↗",
-    "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）",
-    "share": "共有",
-    "shareCopied": "リンクをコピーしました。",
-    "shareFailed": "リンクを共有またはコピーできませんでした。",
-    "clear": "クリア",
-    "checkUpdate": "更新を確認してインストール",
-    "checking": "確認中…",
-    "latest": "最新のバージョンです。",
-    "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
-  },
-  "ko": {
-    "name": "한국어",
-    "pastTitle": "버전 기록",
-    "pastCurrent": "현재 버전",
-    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
-    "openPast": "열기",
-    "savePast": "다운로드",
-    "pastAll": "모든 버전 표시",
-    "pastLoading": "불러오는 중…",
-    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
-    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
-    "language": "언어",
-    "auto": "자동",
-    "help": "도움말",
-    "close": "닫기",
-    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
-    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
-    "download": "오프라인 HTML 다운로드",
-    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
-    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
-    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
-    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
-    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
-    "feedback": "문제 신고 / 제안 / 새 앱 요청",
-    "moreApps": "TaiOne의 다른 앱 보기 ↗",
-    "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열림)",
-    "share": "공유",
-    "shareCopied": "링크를 복사했습니다.",
-    "shareFailed": "링크를 공유하거나 복사할 수 없습니다.",
-    "clear": "초기화",
-    "checkUpdate": "업데이트 확인 및 설치",
-    "checking": "확인 중…",
-    "latest": "최신 버전입니다.",
-    "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "MX Parcel Vol Weight ({carrier} · {rounding})\nDimensions: {l} × {w} × {h} cm (L+2(W+H): {girth} cm)\nScale: {scale} kg | Volumetric (÷5000): {vol} kg\nBillable weight: {billed} kg\nStatus: {status}"
   },
   "es": {
-    "name": "Español",
+    "name": "Español (MX)",
+    "appTitle": "Peso Volumétrico MX",
+    "regionBadge": "Solo MX",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda y reglas MX",
+    "close": "Cerrar",
+    "tabCalc": "Cotizar",
+    "tabCarriers": "Paqueterías",
+    "lawReviewWarning": "Se alcanzó la fecha de revisión tarifaria (2025–2026). Verifica las guías vigentes; la calculadora sigue abierta.",
+    "heroLabel": "Peso facturable",
+    "heroExact": "Máximo exacto: {exact} kg · Diferencia: {diff}",
+    "heroEmpty": "Ingresa medidas y peso en báscula",
+    "winnerVol": "Domina volumétrico (+{diff} kg)",
+    "winnerScale": "Domina báscula (+{diff} kg)",
+    "winnerTie": "Volumétrico = Báscula",
+    "winnerEmpty": "Listo",
+    "bdScale": "Peso báscula",
+    "bdVol": "Volumétrico (÷5000)",
+    "bdGirth": "L + 2(A+H)",
+    "barScale": "Báscula",
+    "barVol": "Volumétrico",
+    "guideWithin": "Dentro de guía de {guide} kg ({free} kg libres)",
+    "guideOver": "Excede guía de {guide} kg por +{over} kg",
+    "guideOverFee": "Excede guía de {guide} kg por +{over} kg (~{fee} MXN extra est.)",
+    "guideNone": "Sin guía prepagada · Volumen: {vol} cm³",
+    "alertOk": "Medidas y peso estándar en {carrier} (sin alerta de recargo).",
+    "alertWarn": "Alerta de manejo / sobredimensión en {carrier}: {reasons}",
+    "alertOver": "Excede límite estándar de {carrier} (requiere tarima/carga): {reasons}",
+    "reasonOversizeSide": "Lado mayor > {max} cm",
+    "reasonOversizeSecondSide": "2.º lado > {max} cm",
+    "reasonOversizeGirth": "L + 2(A+H) > {max} cm",
+    "reasonHeavyHandling": "Peso > {max} kg (manejo pesado)",
+    "reasonOverMaxWeight": "Peso > {max} kg máx. pieza",
+    "reasonOverHardSide": "Largo > {max} cm máx. pieza",
+    "carrierLabel": "Paquetería principal",
+    "dimsLabel": "Medidas de la caja (cm)",
+    "lengthLabel": "Largo",
+    "widthLabel": "Ancho",
+    "heightLabel": "Alto",
+    "weightLabel": "Peso en báscula (kg)",
+    "guideLabel": "Guía prepagada contratada",
+    "guideNoneOpt": "Sin guía",
+    "presetsLabel": "Ejemplos rápidos",
+    "presetShoebox": "Zapato 32×22×12",
+    "presetEcommerce": "Estándar 45×35×25",
+    "presetOversize": "Larga 125×40×30",
+    "presetHeavy": "Pesada 60×50×40",
+    "advancedSummary": "Reglas de redondeo y costo por kg extra",
+    "roundingLabel": "Redondeo de peso",
+    "roundCeil": "Kilo superior (Estándar MX)",
+    "roundHalf": "Cada 0.5 kg",
+    "roundExact": "Exacto (sin redondeo)",
+    "extraFeeLabel": "Costo por kg excedente (MXN, opcional)",
+    "copySummary": "Copiar resumen",
+    "printSheet": "Imprimir A4",
+    "loadSample": "Ejemplo",
+    "reset": "Limpiar",
+    "copied": "Resumen copiado al portapapeles.",
+    "copyFallback": "No se pudo copiar. Selecciona el texto en pantalla.",
+    "resetDone": "Datos limpiados.",
+    "sampleLoaded": "Se cargó una caja estándar de e-commerce.",
+    "undo": "Deshacer",
+    "compareTitle": "Paqueterías Nacionales MX (2025–2026)",
+    "compareSub": "Toca una fila para ver las reglas de esa paquetería",
+    "colCarrier": "Paquetería",
+    "colBilled": "Tarifa",
+    "colStatus": "Estado",
+    "statusOk": "Estándar",
+    "statusWarn": "Recargo",
+    "statusOver": "Tarima/Máx",
+    "rulesTitle": "Límites de referencia nacional MX",
+    "rulesFormulaNote": "Fórmula: (Largo × Ancho × Alto en cm) ÷ 5000. Se cobra el mayor entre peso físico y volumétrico, redondeado normalmente al kilo entero superior.",
+    "rulesLimitsNote": "Umbrales típicos: Estafeta / DHL MX / Paquetexpress marcan >120 cm de largo, L+2(A+H) >300 cm o >30 kg manejo pesado (máx. 60–70 kg/pieza). FedEx MX marca >121 cm, 2.º lado >76 cm, L+2(A+H) >330 cm o >31.5 kg (máx. 68 kg).",
+    "printTitle": "Hoja de Peso Volumétrico y Recargos MX",
+    "printInputs": "Caja: {l} × {w} × {h} cm · Báscula: {wt} kg · Volumen: {vol} cm³",
+    "disclaimerShort": "Solo referencia local (guías MX 2025–2026). No constituye asesoría legal, fiscal ni tarifa oficial. Confirma cargos con Estafeta/FedEx/DHL/Paquetexpress o PROFECO.",
+    "helpFormulaTitle": "Fórmula volumétrica nacional en México",
+    "helpFormulaBody": "Estafeta, FedEx México, DHL Express México y Paquetexpress usan el divisor IATA 5000: (Largo × Ancho × Alto en cm) ÷ 5000 = kg volumétricos. El peso facturable es el mayor entre báscula y volumétrico.",
+    "helpOversizeTitle": "Sobredimensión y guía prepagada",
+    "helpOversizeBody": "Al elegir una guía prepagada (1–30 kg), detectas si el volumen genera kilos adicionales. Las alertas advierten antes de documentar cuando la caja rebasa 120/121 cm, 2.º lado >76 cm (FedEx), L+2(A+H) >300/330 cm o 30/31.5 kg.",
+    "helpRegionTitle": "Región aplicable y aviso legal",
+    "helpRegionBody": "Diseñada exclusivamente para envíos nacionales en México (MX, referencia 2025–2026). Todo se calcula 100% en tu dispositivo sin subir datos. Es solo una estimación informativa, no asesoría legal, fiscal ni cotización oficial. Verifica tarifas vigentes con tu paquetería o PROFECO.",
+    "share": "Compartir",
+    "shareCopied": "Enlace copiado.",
+    "shareFailed": "No se pudo compartir ni copiar el enlace.",
+    "moreApps": "Más apps de TaiOne ↗",
+    "moreAppsAria": "Más apps de TaiOne (abre en nueva pestaña)",
     "pastTitle": "Historial de versiones",
     "pastCurrent": "Versión actual",
-    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "pastHint": "Abre una versión anterior fija en otra pestaña con ajustes separados, o descarga su archivo HTML. Tu versión actual no cambia.",
     "openPast": "Abrir",
     "savePast": "Descargar",
     "pastAll": "Ver todas las versiones",
     "pastLoading": "Cargando…",
     "pastEmpty": "No hay versiones anteriores disponibles.",
-    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ayuda",
-    "close": "Cerrar",
-    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
-    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "pastUnavailable": "Conéctate a internet y vuelve a abrir el historial para reintentar.",
+    "installApple": "En Safari, toca Compartir → Agregar a inicio → Agregar.",
+    "installAndroid": "En Chrome, abre el menú ⋮ y elige Instalar o Agregar a la pantalla principal.",
     "download": "Descargar HTML sin conexión",
-    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
-    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
-    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
-    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
-    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
-    "feedback": "Reportar problema / sugerencia / idea",
-    "moreApps": "Más apps de TaiOne ↗",
-    "moreAppsAria": "Más apps de TaiOne (se abre en una nueva pestaña)",
-    "share": "Compartir",
-    "shareCopied": "Enlace copiado.",
-    "shareFailed": "No se pudo compartir ni copiar el enlace.",
-    "clear": "Borrar",
+    "browserUpdates": "Tu navegador busca actualizaciones al abrir esta página.",
+    "updates": "Para actualizar la app instalada, pulsa «Buscar e instalar actualizaciones». Se aplicará al abrirla de nuevo.",
+    "downloadHelp": "Guarda esta versión en un archivo HTML sin conexión. Esto no actualiza la app instalada.",
+    "fixedVersion": "Este archivo HTML nunca se actualiza solo, ni con internet. Descárgalo de nuevo para obtener una versión más reciente.",
+    "author": "TaiOne suena parecido a Taiwán. Si estas pequeñas herramientas te facilitan el día, espero que te acerquen un poco más a Taiwán.",
+    "feedback": "Reportar error / sugerencia",
     "checkUpdate": "Buscar e instalar actualizaciones",
     "checking": "Buscando…",
     "latest": "Ya tienes la última versión.",
-    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
-  },
-  "pt": {
-    "name": "Português",
-    "pastTitle": "Histórico de versões",
-    "pastCurrent": "Versão atual",
-    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
-    "openPast": "Abrir",
-    "savePast": "Baixar",
-    "pastAll": "Ver todas as versões",
-    "pastLoading": "Carregando…",
-    "pastEmpty": "Não há versões anteriores disponíveis.",
-    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ajuda",
-    "close": "Fechar",
-    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
-    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
-    "download": "Baixar HTML para uso offline",
-    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
-    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
-    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
-    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
-    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
-    "feedback": "Relatar problema / sugestão / ideia",
-    "moreApps": "Mais apps de TaiOne ↗",
-    "moreAppsAria": "Mais apps de TaiOne (abre em uma nova aba)",
-    "share": "Compartilhar",
-    "shareCopied": "Link copiado.",
-    "shareFailed": "Não foi possível compartilhar ou copiar o link.",
-    "clear": "Limpar",
-    "checkUpdate": "Verificar e instalar atualizações",
-    "checking": "Verificando…",
-    "latest": "Você já tem a versão mais recente.",
-    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
-  },
-  "fr": {
-    "name": "Français",
-    "pastTitle": "Historique des versions",
-    "pastCurrent": "Version actuelle",
-    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
-    "openPast": "Ouvrir",
-    "savePast": "Télécharger",
-    "pastAll": "Voir toutes les versions",
-    "pastLoading": "Chargement…",
-    "pastEmpty": "Aucune version antérieure disponible.",
-    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
-    "language": "Langue",
-    "auto": "Automatique",
-    "help": "Aide",
-    "close": "Fermer",
-    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
-    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
-    "download": "Télécharger le fichier HTML hors ligne",
-    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
-    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
-    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
-    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
-    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
-    "feedback": "Signaler un bug / suggestion / idée",
-    "moreApps": "Plus d’apps de TaiOne ↗",
-    "moreAppsAria": "Plus d’apps de TaiOne (s’ouvre dans un nouvel onglet)",
-    "share": "Partager",
-    "shareCopied": "Lien copié.",
-    "shareFailed": "Impossible de partager ou de copier le lien.",
-    "clear": "Effacer",
-    "checkUpdate": "Rechercher et installer les mises à jour",
-    "checking": "Vérification…",
-    "latest": "La version est à jour.",
-    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
-  },
-  "de": {
-    "name": "Deutsch",
-    "pastTitle": "Versionsverlauf",
-    "pastCurrent": "Aktuelle Version",
-    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
-    "openPast": "Öffnen",
-    "savePast": "Herunterladen",
-    "pastAll": "Alle Versionen anzeigen",
-    "pastLoading": "Wird geladen…",
-    "pastEmpty": "Keine älteren Versionen verfügbar.",
-    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
-    "language": "Sprache",
-    "auto": "Automatisch",
-    "help": "Hilfe",
-    "close": "Schließen",
-    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
-    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
-    "download": "HTML für die Offline-Nutzung laden",
-    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
-    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
-    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
-    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
-    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
-    "feedback": "Problem melden / Vorschlag / Wunsch",
-    "moreApps": "Weitere Apps von TaiOne ↗",
-    "moreAppsAria": "Weitere Apps von TaiOne (öffnet in einem neuen Tab)",
-    "share": "Teilen",
-    "shareCopied": "Link kopiert.",
-    "shareFailed": "Link konnte nicht geteilt oder kopiert werden.",
-    "clear": "Löschen",
-    "checkUpdate": "Updates suchen und installieren",
-    "checking": "Suche läuft…",
-    "latest": "Die Version ist aktuell.",
-    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
-  },
-  "it": {
-    "name": "Italiano",
-    "pastTitle": "Cronologia versioni",
-    "pastCurrent": "Versione attuale",
-    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
-    "openPast": "Apri",
-    "savePast": "Scarica",
-    "pastAll": "Mostra tutte le versioni",
-    "pastLoading": "Caricamento…",
-    "pastEmpty": "Nessuna versione precedente disponibile.",
-    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
-    "language": "Lingua",
-    "auto": "Automatica",
-    "help": "Guida",
-    "close": "Chiudi",
-    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
-    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
-    "download": "Scarica HTML per l’uso offline",
-    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
-    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
-    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
-    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
-    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
-    "feedback": "Segnala problema / suggerimento / idea",
-    "moreApps": "Altre app di TaiOne ↗",
-    "moreAppsAria": "Altre app di TaiOne (si apre in una nuova scheda)",
-    "share": "Condividi",
-    "shareCopied": "Link copiato.",
-    "shareFailed": "Impossibile condividere o copiare il link.",
-    "clear": "Azzera",
-    "checkUpdate": "Cerca e installa aggiornamenti",
-    "checking": "Verifica in corso…",
-    "latest": "Hai già la versione più recente.",
-    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
-  },
-  "ru": {
-    "name": "Русский",
-    "pastTitle": "История версий",
-    "pastCurrent": "Текущая версия",
-    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
-    "openPast": "Открыть",
-    "savePast": "Скачать",
-    "pastAll": "Все версии",
-    "pastLoading": "Загрузка…",
-    "pastEmpty": "Нет доступных предыдущих версий.",
-    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
-    "language": "Язык",
-    "auto": "Автоматически",
-    "help": "Справка",
-    "close": "Закрыть",
-    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
-    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
-    "download": "Скачать HTML для работы офлайн",
-    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
-    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
-    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
-    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
-    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
-    "feedback": "Сообщить о проблеме / идея / пожелание",
-    "moreApps": "Другие приложения TaiOne ↗",
-    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)",
-    "share": "Поделиться",
-    "shareCopied": "Ссылка скопирована.",
-    "shareFailed": "Не удалось поделиться или скопировать ссылку.",
-    "clear": "Сброс",
-    "checkUpdate": "Проверить и установить обновления",
-    "checking": "Проверка…",
-    "latest": "У вас последняя версия.",
-    "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
-  },
-  "tr": {
-    "name": "Türkçe",
-    "pastTitle": "Sürüm geçmişi",
-    "pastCurrent": "Geçerli sürüm",
-    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
-    "openPast": "Aç",
-    "savePast": "İndir",
-    "pastAll": "Tüm sürümleri göster",
-    "pastLoading": "Yükleniyor…",
-    "pastEmpty": "Önceki sürüm yok.",
-    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
-    "language": "Dil",
-    "auto": "Otomatik",
-    "help": "Yardım",
-    "close": "Kapat",
-    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
-    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
-    "download": "Çevrimdışı HTML dosyasını indir",
-    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
-    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
-    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
-    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
-    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
-    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
-    "moreApps": "TaiOne’un diğer uygulamaları ↗",
-    "moreAppsAria": "TaiOne’un diğer uygulamaları (yeni sekmede açılır)",
-    "share": "Paylaş",
-    "shareCopied": "Bağlantı kopyalandı.",
-    "shareFailed": "Bağlantı paylaşılamadı veya kopyalanamadı.",
-    "clear": "Sıfırla",
-    "checkUpdate": "Güncellemeleri denetle ve yükle",
-    "checking": "Kontrol ediliyor…",
-    "latest": "Sürüm güncel.",
-    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
-  },
-  "ar": {
-    "name": "العربية",
-    "pastTitle": "سجل الإصدارات",
-    "pastCurrent": "الإصدار الحالي",
-    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
-    "openPast": "فتح",
-    "savePast": "تنزيل",
-    "pastAll": "عرض كل الإصدارات",
-    "pastLoading": "جارٍ التحميل…",
-    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
-    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
-    "language": "اللغة",
-    "auto": "تلقائي",
-    "help": "المساعدة",
-    "close": "إغلاق",
-    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
-    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
-    "download": "تنزيل ملف HTML للعمل دون اتصال",
-    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
-    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
-    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
-    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
-    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
-    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
-    "moreApps": "المزيد من تطبيقات TaiOne ↗",
-    "moreAppsAria": "المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)",
-    "share": "مشاركة",
-    "shareCopied": "تم نسخ الرابط.",
-    "shareFailed": "تعذّرت مشاركة الرابط أو نسخه.",
-    "clear": "مسح",
-    "checkUpdate": "التحقق من التحديثات وتثبيتها",
-    "checking": "جارٍ التحقّق…",
-    "latest": "لديك أحدث إصدار.",
-    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
-  },
-  "hi": {
-    "name": "हिन्दी",
-    "pastTitle": "संस्करण इतिहास",
-    "pastCurrent": "मौजूदा संस्करण",
-    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
-    "openPast": "खोलें",
-    "savePast": "डाउनलोड करें",
-    "pastAll": "सभी संस्करण दिखाएँ",
-    "pastLoading": "लोड हो रहा है…",
-    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
-    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
-    "language": "भाषा",
-    "auto": "स्वचालित",
-    "help": "सहायता",
-    "close": "बंद करें",
-    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
-    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
-    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
-    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
-    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
-    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
-    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
-    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
-    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
-    "moreApps": "TaiOne के अन्य ऐप ↗",
-    "moreAppsAria": "TaiOne के अन्य ऐप (नए टैब में खुलेगा)",
-    "share": "शेयर करें",
-    "shareCopied": "लिंक कॉपी किया गया।",
-    "shareFailed": "लिंक शेयर या कॉपी नहीं किया जा सका।",
-    "clear": "रीसेट",
-    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
-    "checking": "जाँच जारी है…",
-    "latest": "आपके पास नवीनतम संस्करण है।",
-    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
-  },
-  "bn": {
-    "name": "বাংলা",
-    "pastTitle": "সংস্করণের ইতিহাস",
-    "pastCurrent": "বর্তমান সংস্করণ",
-    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
-    "openPast": "খুলুন",
-    "savePast": "ডাউনলোড",
-    "pastAll": "সব সংস্করণ দেখুন",
-    "pastLoading": "লোড হচ্ছে…",
-    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
-    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
-    "language": "ভাষা",
-    "auto": "স্বয়ংক্রিয়",
-    "help": "সহায়তা",
-    "close": "বন্ধ করুন",
-    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
-    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
-    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
-    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
-    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
-    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
-    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
-    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
-    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
-    "moreApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
-    "moreAppsAria": "TaiOne-এর অন্যান্য অ্যাপ (নতুন ট্যাবে খুলবে)",
-    "share": "শেয়ার করুন",
-    "shareCopied": "লিঙ্ক কপি হয়েছে।",
-    "shareFailed": "লিঙ্ক শেয়ার বা কপি করা যায়নি।",
-    "clear": "মুছুন",
-    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
-    "checking": "যাচাই চলছে…",
-    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
-    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
-  },
-  "id": {
-    "name": "Bahasa Indonesia",
-    "pastTitle": "Riwayat versi",
-    "pastCurrent": "Versi saat ini",
-    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
-    "openPast": "Buka",
-    "savePast": "Unduh",
-    "pastAll": "Tampilkan semua versi",
-    "pastLoading": "Memuat…",
-    "pastEmpty": "Belum ada versi sebelumnya.",
-    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
-    "language": "Bahasa",
-    "auto": "Otomatis",
-    "help": "Bantuan",
-    "close": "Tutup",
-    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
-    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
-    "download": "Unduh HTML untuk penggunaan offline",
-    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
-    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
-    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
-    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
-    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
-    "feedback": "Laporkan masalah / saran / ide aplikasi",
-    "moreApps": "Aplikasi TaiOne lainnya ↗",
-    "moreAppsAria": "Aplikasi TaiOne lainnya (terbuka di tab baru)",
-    "share": "Bagikan",
-    "shareCopied": "Tautan disalin.",
-    "shareFailed": "Tidak dapat membagikan atau menyalin tautan.",
-    "clear": "Hapus",
-    "checkUpdate": "Periksa dan instal pembaruan",
-    "checking": "Memeriksa…",
-    "latest": "Versi sudah terbaru.",
-    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
-  },
-  "vi": {
-    "name": "Tiếng Việt",
-    "pastTitle": "Lịch sử phiên bản",
-    "pastCurrent": "Phiên bản hiện tại",
-    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
-    "openPast": "Mở",
-    "savePast": "Tải xuống",
-    "pastAll": "Hiện tất cả phiên bản",
-    "pastLoading": "Đang tải…",
-    "pastEmpty": "Chưa có phiên bản cũ.",
-    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
-    "language": "Ngôn ngữ",
-    "auto": "Tự động",
-    "help": "Hướng dẫn",
-    "close": "Đóng",
-    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
-    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
-    "download": "Tải tệp HTML dùng ngoại tuyến",
-    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
-    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
-    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
-    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
-    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
-    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
-    "moreApps": "Ứng dụng khác của TaiOne ↗",
-    "moreAppsAria": "Ứng dụng khác của TaiOne (mở trong thẻ mới)",
-    "share": "Chia sẻ",
-    "shareCopied": "Đã sao chép liên kết.",
-    "shareFailed": "Không thể chia sẻ hoặc sao chép liên kết.",
-    "clear": "Xóa",
-    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
-    "checking": "Đang kiểm tra…",
-    "latest": "Bạn đang dùng phiên bản mới nhất.",
-    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
-  },
-  "th": {
-    "name": "ไทย",
-    "pastTitle": "ประวัติเวอร์ชัน",
-    "pastCurrent": "เวอร์ชันปัจจุบัน",
-    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
-    "openPast": "เปิด",
-    "savePast": "ดาวน์โหลด",
-    "pastAll": "แสดงทุกเวอร์ชัน",
-    "pastLoading": "กำลังโหลด…",
-    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
-    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
-    "language": "ภาษา",
-    "auto": "อัตโนมัติ",
-    "help": "วิธีใช้",
-    "close": "ปิด",
-    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
-    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
-    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
-    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
-    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
-    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
-    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
-    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
-    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
-    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
-    "moreAppsAria": "แอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
-    "share": "แชร์",
-    "shareCopied": "คัดลอกลิงก์แล้ว",
-    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกลิงก์ได้",
-    "clear": "ล้าง",
-    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
-    "checking": "กำลังตรวจสอบ…",
-    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
-    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "updated": "Actualización guardada. Se aplicará la próxima vez que abras la app.",
+    "updateFailed": "Error al actualizar. Intenta de nuevo con internet.",
+    "summaryTemplate": "Peso Volumétrico MX ({carrier} · {rounding})\nMedidas: {l} × {w} × {h} cm (L+2(A+H): {girth} cm)\nBáscula: {scale} kg | Volumétrico (÷5000): {vol} kg\nPeso facturable: {billed} kg\nEstado: {status}"
   }
 };
 
 function matchLanguage(tag) {
   if (!tag) return;
-  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
-  if (base === 'zh') {
-    if (parts.includes('hant')) return 'zh-TW';
-    if (parts.includes('hans')) return 'zh-CN';
-    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
-  }
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
   if (Object.hasOwn(messages, base)) return base;
 }
 
@@ -818,52 +1350,626 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
+// Mexico Domestic Courier Volumetric Weight & Oversize Surcharge Engine.
+// Covers Estafeta, FedEx MX, DHL Express MX, and Paquetexpress (L*W*H / 5000).
+// Uses integer units (0.1 mm -> mm, grams, centavos) to prevent floating-point drift.
+
+const LAW_META = Object.freeze({
+  region: 'MX',
+  taxYear: '2025-2026',
+  effectiveFrom: '2025-01-01',
+  reviewDue: '2027-01-01',
+  authority: 'PROFECO / SICT & Guías Nacionales (Estafeta, FedEx MX, DHL MX, Paquetexpress)',
+  officialUrl: 'https://www.gob.mx/profeco'
+});
+
+const VOLUMETRIC_DIVISOR = 5000;
+const MAX_DIM_CM = 500;
+const MAX_WEIGHT_KG = 500;
+const MAX_FEE_MXN = 10000;
+
+const CARRIERS = Object.freeze({
+  estafeta: Object.freeze({
+    id: 'estafeta',
+    name: 'Estafeta',
+    divisor: 5000,
+    maxSideCm: 120,
+    maxSecondSideCm: null,
+    maxGirthPlusLenCm: 300,
+    heavyWeightKg: 30,
+    maxPieceWeightKg: 60,
+    maxHardSideCm: 200
+  }),
+  fedex: Object.freeze({
+    id: 'fedex',
+    name: 'FedEx MX',
+    divisor: 5000,
+    maxSideCm: 121,
+    maxSecondSideCm: 76,
+    maxGirthPlusLenCm: 330,
+    heavyWeightKg: 31.5,
+    maxPieceWeightKg: 68,
+    maxHardSideCm: 243
+  }),
+  dhl: Object.freeze({
+    id: 'dhl',
+    name: 'DHL MX',
+    divisor: 5000,
+    maxSideCm: 120,
+    maxSecondSideCm: null,
+    maxGirthPlusLenCm: 300,
+    heavyWeightKg: 30,
+    maxPieceWeightKg: 70,
+    maxHardSideCm: 200
+  }),
+  paquetexpress: Object.freeze({
+    id: 'paquetexpress',
+    name: 'Paquetexpress',
+    divisor: 5000,
+    maxSideCm: 120,
+    maxSecondSideCm: null,
+    maxGirthPlusLenCm: 300,
+    heavyWeightKg: 30,
+    maxPieceWeightKg: 60,
+    maxHardSideCm: 200
+  })
+});
+
+const CARRIER_IDS = Object.freeze(['estafeta', 'fedex', 'dhl', 'paquetexpress']);
+const GUIDE_TIERS = Object.freeze([0, 1, 3, 5, 10, 15, 20, 30]);
+const ROUNDING_MODES = Object.freeze(['ceil', 'half', 'exact']);
+
+const PRESETS = Object.freeze({
+  shoebox: Object.freeze({ lengthCm: 32, widthCm: 22, heightCm: 12, weightKg: 1.2, guideKg: 3 }),
+  ecommerce: Object.freeze({ lengthCm: 45, widthCm: 35, heightCm: 25, weightKg: 3.5, guideKg: 5 }),
+  oversize: Object.freeze({ lengthCm: 125, widthCm: 40, heightCm: 30, weightKg: 8, guideKg: 20 }),
+  heavy: Object.freeze({ lengthCm: 60, widthCm: 50, heightCm: 40, weightKg: 35, guideKg: 30 })
+});
+
+function parseUtcDate(isoDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || '').trim());
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]) - 1;
+  const day = Number(m[3]);
+  const ms = Date.UTC(year, month, day);
+  const check = new Date(ms);
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month || check.getUTCDate() !== day) return null;
+  return ms;
+}
+
+function isLawReviewDue(nowInput) {
+  const dueMs = parseUtcDate(LAW_META.reviewDue);
+  if (dueMs === null) return false;
+  let todayMs;
+  if (typeof nowInput === 'string') {
+    todayMs = parseUtcDate(nowInput);
+  } else if (nowInput instanceof Date && Number.isFinite(nowInput.getTime())) {
+    todayMs = Date.UTC(nowInput.getUTCFullYear(), nowInput.getUTCMonth(), nowInput.getUTCDate());
+  } else {
+    const now = new Date();
+    todayMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  }
+  if (todayMs === null) return false;
+  return todayMs > dueMs;
+}
+
+function clampDimMm(cmInput, fallbackCm = 0) {
+  const n = Number(cmInput);
+  const safe = Number.isFinite(n) ? n : fallbackCm;
+  return Math.min(MAX_DIM_CM * 10, Math.max(0, Math.round(safe * 10)));
+}
+
+function clampWeightGrams(kgInput, fallbackKg = 0) {
+  const n = Number(kgInput);
+  const safe = Number.isFinite(n) ? n : fallbackKg;
+  return Math.min(MAX_WEIGHT_KG * 1000, Math.max(0, Math.round(safe * 1000)));
+}
+
+function clampFeeCentavos(mxnInput, fallbackMxn = 0) {
+  const n = Number(mxnInput);
+  const safe = Number.isFinite(n) ? n : fallbackMxn;
+  return Math.min(MAX_FEE_MXN * 100, Math.max(0, Math.round(safe * 100)));
+}
+
+function normalizeConfig(input = {}) {
+  const carrier = Object.hasOwn(CARRIERS, input.carrier) ? input.carrier : 'estafeta';
+  const rounding = ROUNDING_MODES.includes(input.rounding) ? input.rounding : 'ceil';
+  const lengthMm = clampDimMm(input.lengthCm, 45);
+  const widthMm = clampDimMm(input.widthCm, 35);
+  const heightMm = clampDimMm(input.heightCm, 25);
+  const weightGrams = clampWeightGrams(input.weightKg, 3.5);
+  const rawGuide = Number(input.guideKg);
+  const guideKg = Number.isFinite(rawGuide) && rawGuide >= 0 ? Math.min(500, Math.round(rawGuide)) : 5;
+  const extraFeeCentavos = clampFeeCentavos(input.extraFeeMxn, 0);
+  return {
+    carrier,
+    rounding,
+    lengthCm: lengthMm / 10,
+    widthCm: widthMm / 10,
+    heightCm: heightMm / 10,
+    weightKg: weightGrams / 1000,
+    guideKg,
+    extraFeeMxn: extraFeeCentavos / 100
+  };
+}
+
+function evaluateCarrier(carrierId, metrics, guideKg = 0, extraFeeCentavos = 0, rounding = 'ceil') {
+  const spec = CARRIERS[carrierId] || CARRIERS.estafeta;
+  const divisor = spec.divisor;
+  const { lengthMm, widthMm, heightMm, weightGrams, d1Mm, d2Mm, girthPlusLenMm } = metrics;
+  const volNumerator = lengthMm * widthMm * heightMm;
+  const scaleNumerator = weightGrams * divisor;
+  const volGrams = Math.round(volNumerator / divisor);
+  const maxNumerator = Math.max(volNumerator, scaleNumerator);
+
+  let billedGrams = 0;
+  if (maxNumerator > 0) {
+    if (rounding === 'ceil') {
+      const unitDenom = 1000 * divisor;
+      const billedKg = Math.floor((maxNumerator + unitDenom - 1) / unitDenom);
+      billedGrams = billedKg * 1000;
+    } else if (rounding === 'half') {
+      const halfDenom = 500 * divisor;
+      const halfSteps = Math.floor((maxNumerator + halfDenom - 1) / halfDenom);
+      billedGrams = halfSteps * 500;
+    } else {
+      billedGrams = Math.round(maxNumerator / divisor);
+    }
+  }
+
+  let winner = 'tie';
+  if (volNumerator > scaleNumerator) winner = 'volumetric';
+  else if (scaleNumerator > volNumerator) winner = 'scale';
+
+  const diffGrams = Math.abs(volGrams - weightGrams);
+  const reasons = [];
+  let level = 'ok';
+
+  if (weightGrams > spec.maxPieceWeightKg * 1000 || billedGrams > spec.maxPieceWeightKg * 1000) {
+    reasons.push('overMaxWeight');
+    level = 'over';
+  }
+  if (d1Mm > spec.maxHardSideCm * 10) {
+    reasons.push('overHardSide');
+    level = 'over';
+  }
+  if (girthPlusLenMm > spec.maxGirthPlusLenCm * 10) {
+    reasons.push('oversizeGirth');
+    level = 'over';
+  }
+  if (d1Mm > spec.maxSideCm * 10 && d1Mm <= spec.maxHardSideCm * 10) {
+    reasons.push('oversizeSide');
+    if (level === 'ok') level = 'warn';
+  }
+  if (spec.maxSecondSideCm !== null && d2Mm > spec.maxSecondSideCm * 10) {
+    reasons.push('oversizeSecondSide');
+    if (level === 'ok') level = 'warn';
+  }
+  if (
+    (weightGrams > spec.heavyWeightKg * 1000 || volGrams > spec.heavyWeightKg * 1000 || billedGrams > spec.heavyWeightKg * 1000) &&
+    !reasons.includes('overMaxWeight')
+  ) {
+    reasons.push('heavyHandling');
+    if (level === 'ok') level = 'warn';
+  }
+
+  const guideGrams = guideKg * 1000;
+  let guideStatus = 'none';
+  let excessGrams = 0;
+  let headroomGrams = 0;
+  let excessBillableKg = 0;
+  let surchargeCentavos = 0;
+
+  if (guideKg > 0) {
+    if (billedGrams > guideGrams) {
+      guideStatus = 'over';
+      excessGrams = billedGrams - guideGrams;
+      if (rounding === 'exact') {
+        excessBillableKg = +(excessGrams / 1000).toFixed(2);
+        if (extraFeeCentavos > 0) {
+          surchargeCentavos = Math.round((excessGrams * extraFeeCentavos) / 1000);
+        }
+      } else if (rounding === 'half') {
+        const halfUnits = Math.ceil(excessGrams / 500);
+        excessBillableKg = (halfUnits * 5) / 10;
+        if (extraFeeCentavos > 0) {
+          surchargeCentavos = Math.round((halfUnits * extraFeeCentavos) / 2);
+        }
+      } else {
+        excessBillableKg = Math.ceil(excessGrams / 1000);
+        if (extraFeeCentavos > 0) {
+          surchargeCentavos = excessBillableKg * extraFeeCentavos;
+        }
+      }
+    } else {
+      guideStatus = 'within';
+      headroomGrams = guideGrams - billedGrams;
+    }
+  }
+
+  return {
+    carrierId: spec.id,
+    carrierName: spec.name,
+    divisor,
+    volGrams,
+    scaleGrams: weightGrams,
+    exactMaxGrams: Math.max(volGrams, weightGrams),
+    billedGrams,
+    billedKg: billedGrams / 1000,
+    volKg: volGrams / 1000,
+    scaleKg: weightGrams / 1000,
+    diffGrams,
+    winner,
+    level,
+    reasons,
+    guideKg,
+    guideStatus,
+    excessGrams,
+    headroomGrams,
+    excessBillableKg,
+    surchargeCentavos
+  };
+}
+
+function calculateParcel(input = {}) {
+  const cfg = normalizeConfig(input);
+  const lengthMm = clampDimMm(cfg.lengthCm, 0);
+  const widthMm = clampDimMm(cfg.widthCm, 0);
+  const heightMm = clampDimMm(cfg.heightCm, 0);
+  const weightGrams = clampWeightGrams(cfg.weightKg, 0);
+  const extraFeeCentavos = clampFeeCentavos(cfg.extraFeeMxn, 0);
+
+  const sorted = [lengthMm, widthMm, heightMm].sort((a, b) => b - a);
+  const [d1Mm, d2Mm, d3Mm] = sorted;
+  const girthPlusLenMm = d1Mm + 2 * (d2Mm + d3Mm);
+  const linearSumMm = d1Mm + d2Mm + d3Mm;
+  const volumeCm3 = Math.round((lengthMm * widthMm * heightMm) / 1000);
+
+  const metrics = {
+    lengthMm,
+    widthMm,
+    heightMm,
+    weightGrams,
+    d1Mm,
+    d2Mm,
+    d3Mm,
+    girthPlusLenMm,
+    linearSumMm,
+    volumeCm3
+  };
+
+  const carriers = {};
+  for (const id of CARRIER_IDS) {
+    carriers[id] = evaluateCarrier(id, metrics, cfg.guideKg, extraFeeCentavos, cfg.rounding);
+  }
+
+  return {
+    config: cfg,
+    metrics: {
+      lengthCm: lengthMm / 10,
+      widthCm: widthMm / 10,
+      heightCm: heightMm / 10,
+      weightKg: weightGrams / 1000,
+      maxSideCm: d1Mm / 10,
+      secondSideCm: d2Mm / 10,
+      girthPlusLenCm: girthPlusLenMm / 10,
+      linearSumCm: linearSumMm / 10,
+      volumeCm3
+    },
+    selected: carriers[cfg.carrier],
+    carriers
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    LAW_META,
+    VOLUMETRIC_DIVISOR,
+    CARRIERS,
+    CARRIER_IDS,
+    GUIDE_TIERS,
+    ROUNDING_MODES,
+    PRESETS,
+    parseUtcDate,
+    isLawReviewDue,
+    clampDimMm,
+    clampWeightGrams,
+    clampFeeCentavos,
+    normalizeConfig,
+    evaluateCarrier,
+    calculateParcel
+  };
+}
+</script>
+<script>
+'use strict';
+
 const el = id => document.getElementById(id);
 const storageKey = 'mx-envio-vol.language';
+const stateKey = 'mx-envio-vol.state.v1';
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const toast = el('toast');
+const toastText = el('toastText');
+const toastUndo = el('toastUndo');
+
+const DEFAULT_STATE = Object.freeze({
+  carrier: 'estafeta',
+  lengthCm: 45,
+  widthCm: 35,
+  heightCm: 25,
+  weightKg: 3.5,
+  guideKg: 5,
+  rounding: 'ceil',
+  extraFeeMxn: 0
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
 let toastTimer = 0;
-function showToast(message, durationMs = 1800) {
-  if (!toast) return;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 2000;
   clearTimeout(toastTimer);
-  toast.textContent = String(message ?? '');
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && toastUndo) {
+    toastUndo.hidden = false;
+    toast.classList.add('has-action');
+  } else if (toastUndo) {
+    toastUndo.hidden = true;
+    toast.classList.remove('has-action');
+  }
   if (typeof toast.showPopover === 'function') {
     try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     try { toast.showPopover(); } catch {}
   }
   toast.classList.add('show');
   toastTimer = setTimeout(() => {
-    toast.classList.remove('show');
+    toast.classList.remove('show', 'has-action');
+    if (toastUndo) toastUndo.hidden = true;
     if (typeof toast.hidePopover === 'function') {
       try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     }
   }, durationMs);
 }
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {}
+}
+
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function fmtKg(kg, decimals = 2) {
+  return Number(kg || 0).toFixed(decimals);
+}
+
+function fmtMxn(centavos) {
+  return (centavos / 100).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function formatReason(reason, carrierSpec, t) {
+  switch (reason) {
+    case 'oversizeSide': return t.reasonOversizeSide.replaceAll('{max}', String(carrierSpec.maxSideCm));
+    case 'oversizeSecondSide': return t.reasonOversizeSecondSide.replaceAll('{max}', String(carrierSpec.maxSecondSideCm));
+    case 'oversizeGirth': return t.reasonOversizeGirth.replaceAll('{max}', String(carrierSpec.maxGirthPlusLenCm));
+    case 'heavyHandling': return t.reasonHeavyHandling.replaceAll('{max}', String(carrierSpec.heavyWeightKg));
+    case 'overMaxWeight': return t.reasonOverMaxWeight.replaceAll('{max}', String(carrierSpec.maxPieceWeightKg));
+    case 'overHardSide': return t.reasonOverHardSide.replaceAll('{max}', String(carrierSpec.maxHardSideCm));
+    default: return reason;
+  }
+}
+
+function syncInputsFromState() {
+  el('lengthInput').value = state.lengthCm;
+  el('widthInput').value = state.widthCm;
+  el('heightInput').value = state.heightCm;
+  el('weightInput').value = state.weightKg;
+  el('guideSelect').value = String(state.guideKg);
+  el('roundingSelect').value = state.rounding;
+  el('extraFeeInput').value = state.extraFeeMxn;
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = calculateParcel(state);
+  const sel = res.selected;
+  const spec = CARRIERS[sel.carrierId];
+
+  const lawBanner = el('lawReviewBanner');
+  if (lawBanner) lawBanner.hidden = !isLawReviewDue();
+
+  for (const btn of document.querySelectorAll('.seg-btn[data-carrier]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.carrier === state.carrier));
+  }
+
+  const billedDisplay = res.config.rounding === 'exact'
+    ? fmtKg(sel.billedKg, 2) + ' kg'
+    : res.config.rounding === 'half'
+      ? fmtKg(sel.billedKg, 1) + ' kg'
+      : Math.round(sel.billedKg) + ' kg';
+
+  el('heroOutput').textContent = billedDisplay;
+  el('heroCarrierTag').textContent = sel.carrierName;
+
+  const winnerBadge = el('winnerBadge');
+  winnerBadge.classList.remove('is-warn');
+  if (sel.billedGrams === 0) {
+    winnerBadge.textContent = t.winnerEmpty;
+    el('heroSub').textContent = t.heroEmpty;
+  } else if (sel.winner === 'volumetric') {
+    winnerBadge.textContent = t.winnerVol.replaceAll('{diff}', fmtKg(sel.diffGrams / 1000, 2));
+    winnerBadge.classList.add('is-warn');
+    el('heroSub').textContent = t.heroExact
+      .replaceAll('{exact}', fmtKg(sel.exactMaxGrams / 1000, 2))
+      .replaceAll('{diff}', '+' + fmtKg(sel.diffGrams / 1000, 2) + ' kg');
+  } else if (sel.winner === 'scale') {
+    winnerBadge.textContent = t.winnerScale.replaceAll('{diff}', fmtKg(sel.diffGrams / 1000, 2));
+    el('heroSub').textContent = t.heroExact
+      .replaceAll('{exact}', fmtKg(sel.exactMaxGrams / 1000, 2))
+      .replaceAll('{diff}', '+' + fmtKg(sel.diffGrams / 1000, 2) + ' kg');
+  } else {
+    winnerBadge.textContent = t.winnerTie;
+    el('heroSub').textContent = t.heroExact
+      .replaceAll('{exact}', fmtKg(sel.exactMaxGrams / 1000, 2))
+      .replaceAll('{diff}', '0.00 kg');
+  }
+
+  const barMax = Math.max(sel.scaleGrams, sel.volGrams, 1000);
+  el('scaleBar').style.width = Math.min(100, Math.round((sel.scaleGrams / barMax) * 100)) + '%';
+  el('volBar').style.width = Math.min(100, Math.round((sel.volGrams / barMax) * 100)) + '%';
+  el('scaleBarVal').textContent = fmtKg(sel.scaleKg, 2) + ' kg';
+  el('volBarVal').textContent = fmtKg(sel.volKg, 2) + ' kg';
+
+  el('bdScaleVal').textContent = fmtKg(sel.scaleKg, 2) + ' kg';
+  el('bdVolVal').textContent = fmtKg(sel.volKg, 2) + ' kg';
+  el('bdGirthVal').textContent = res.metrics.girthPlusLenCm.toFixed(0) + ' cm';
+
+  const guideVerdict = el('guideVerdict');
+  guideVerdict.className = 'verdict-strip';
+  if (sel.guideStatus === 'none') {
+    guideVerdict.classList.add('is-neutral');
+    guideVerdict.textContent = t.guideNone.replaceAll('{vol}', res.metrics.volumeCm3.toLocaleString('en-US'));
+  } else if (sel.guideStatus === 'within') {
+    guideVerdict.classList.add('is-ok');
+    guideVerdict.textContent = t.guideWithin
+      .replaceAll('{guide}', String(sel.guideKg))
+      .replaceAll('{free}', fmtKg(sel.headroomGrams / 1000, 2));
+  } else {
+    guideVerdict.classList.add(sel.excessBillableKg >= 5 ? 'is-over' : 'is-warn');
+    const overStr = res.config.rounding === 'exact'
+      ? fmtKg(sel.excessGrams / 1000, 2)
+      : res.config.rounding === 'half'
+        ? fmtKg(sel.excessBillableKg, 1)
+        : String(sel.excessBillableKg);
+    if (sel.surchargeCentavos > 0) {
+      guideVerdict.textContent = t.guideOverFee
+        .replaceAll('{guide}', String(sel.guideKg))
+        .replaceAll('{over}', overStr)
+        .replaceAll('{fee}', fmtMxn(sel.surchargeCentavos));
+    } else {
+      guideVerdict.textContent = t.guideOver
+        .replaceAll('{guide}', String(sel.guideKg))
+        .replaceAll('{over}', overStr);
+    }
+  }
+
+  const alertBox = el('surchargeAlert');
+  alertBox.className = 'alert-strip';
+  const reasonText = sel.reasons.map(r => formatReason(r, spec, t)).join(' · ');
+  if (sel.level === 'over') {
+    alertBox.classList.add('is-over');
+    alertBox.textContent = t.alertOver.replaceAll('{carrier}', sel.carrierName).replaceAll('{reasons}', reasonText);
+  } else if (sel.level === 'warn') {
+    alertBox.classList.add('is-warn');
+    alertBox.textContent = t.alertWarn.replaceAll('{carrier}', sel.carrierName).replaceAll('{reasons}', reasonText);
+  } else {
+    alertBox.classList.add('is-ok');
+    alertBox.textContent = t.alertOk.replaceAll('{carrier}', sel.carrierName);
+  }
+
+  el('printInputsLine').textContent = t.printInputs
+    .replaceAll('{l}', String(res.metrics.lengthCm))
+    .replaceAll('{w}', String(res.metrics.widthCm))
+    .replaceAll('{h}', String(res.metrics.heightCm))
+    .replaceAll('{wt}', fmtKg(res.metrics.weightKg, 2))
+    .replaceAll('{vol}', res.metrics.volumeCm3.toLocaleString('en-US'));
+
+  const list = el('carrierList');
+  list.textContent = '';
+  for (const id of CARRIER_IDS) {
+    const c = res.carriers[id];
+    const cSpec = CARRIERS[id];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'carrier-row-btn';
+    btn.setAttribute('aria-pressed', String(id === state.carrier));
+    btn.onclick = () => {
+      state = normalizeConfig({ ...state, carrier: id });
+      saveState();
+      render();
+    };
+
+    const nameBox = document.createElement('div');
+    nameBox.className = 'cr-name';
+    const titleEl = document.createElement('strong');
+    titleEl.textContent = c.carrierName;
+    const subEl = document.createElement('small');
+    subEl.textContent = c.reasons.length
+      ? c.reasons.map(r => formatReason(r, cSpec, t)).join(' · ')
+      : t.statusOk + ' (≤' + cSpec.maxSideCm + ' cm · ≤' + cSpec.heavyWeightKg + ' kg)';
+    nameBox.append(titleEl, subEl);
+
+    const billedEl = document.createElement('span');
+    billedEl.className = 'cr-billed num';
+    billedEl.dir = 'ltr';
+    billedEl.textContent = res.config.rounding === 'exact'
+      ? fmtKg(c.billedKg, 2) + ' kg'
+      : res.config.rounding === 'half'
+        ? fmtKg(c.billedKg, 1) + ' kg'
+        : Math.round(c.billedKg) + ' kg';
+
+    const badge = document.createElement('span');
+    badge.className = 'cr-badge ' + (c.level === 'over' ? 'is-over' : c.level === 'warn' ? 'is-warn' : 'is-ok');
+    badge.textContent = c.level === 'over' ? t.statusOver : c.level === 'warn' ? t.statusWarn : t.statusOk;
+
+    btn.append(nameBox, billedEl, badge);
+    list.append(btn);
+  }
+}
 
 function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  const code = currentLang();
   const t = messages[code];
   document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
   const moreApps = el('moreApps');
   if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
   const fb = el('feedback');
   if (fb) {
-    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const ver = typeof RELEASE === 'string' ? RELEASE : 'v001';
     const params = new URLSearchParams({ app: 'mx-envio-vol', v: ver, lang: code });
     fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
   }
+  render();
 }
+
 language.onchange = () => {
   choice = matchLanguage(language.value);
   try {
@@ -873,18 +1979,18 @@ language.onchange = () => {
   if (location.protocol !== 'file:') {
     const url = new URL(location.href);
     url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
+    history.replaceState(null, '', url);
   }
   translate();
 };
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
 el('help').onclick = () => dialog.showModal();
+
 const shareBtn = el('share');
 if (shareBtn) {
-  // For result/interactive apps, move #share to the main page and include a readable summary (R053/R102).
   shareBtn.onclick = async () => {
-    const code = choice || detectLanguage(navigator.languages, navigator.language);
-    const t = messages[code];
+    const t = messages[currentLang()];
     const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
     const title = document.title;
     const summary = url ? `${title} — ${url}` : title;
@@ -896,37 +2002,153 @@ if (shareBtn) {
         if (err && err.name === 'AbortError') return;
       }
     }
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      try {
-        await navigator.clipboard.writeText(summary);
-        showToast(t.shareCopied);
-        return;
-      } catch {}
-    }
     try {
-      const area = document.createElement('textarea');
-      area.value = summary;
-      area.setAttribute('readonly', '');
-      area.style.position = 'fixed';
-      area.style.opacity = '0';
-      document.body.append(area);
-      area.select();
-      const ok = document.execCommand('copy');
-      area.remove();
-      showToast(ok ? t.shareCopied : t.shareFailed);
+      await navigator.clipboard.writeText(summary);
+      showToast(t.shareCopied);
     } catch {
       showToast(t.shareFailed);
     }
   };
 }
-translate();
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+for (const tab of document.querySelectorAll('.tabs [data-tab]')) {
+  tab.onclick = () => {
+    const target = tab.dataset.tab;
+    document.body.dataset.mobileTab = target;
+    for (const btn of document.querySelectorAll('.tabs [data-tab]')) {
+      btn.setAttribute('aria-selected', String(btn.dataset.tab === target));
+    }
+  };
+}
+
+for (const btn of document.querySelectorAll('.seg-btn[data-carrier]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, carrier: btn.dataset.carrier });
+    saveState();
+    render();
+  };
+}
+
+function updateNumericField(field, rawValue) {
+  if (rawValue === '') {
+    state = normalizeConfig({ ...state, [field]: 0 });
+  } else {
+    state = normalizeConfig({ ...state, [field]: Number(rawValue) });
+  }
+  saveState();
+  render();
+}
+
+el('lengthInput').oninput = e => updateNumericField('lengthCm', e.target.value);
+el('widthInput').oninput = e => updateNumericField('widthCm', e.target.value);
+el('heightInput').oninput = e => updateNumericField('heightCm', e.target.value);
+el('weightInput').oninput = e => updateNumericField('weightKg', e.target.value);
+el('extraFeeInput').oninput = e => updateNumericField('extraFeeMxn', e.target.value);
+
+el('guideSelect').onchange = e => {
+  state = normalizeConfig({ ...state, guideKg: Number(e.target.value) });
+  saveState();
+  render();
+};
+
+el('roundingSelect').onchange = e => {
+  state = normalizeConfig({ ...state, rounding: e.target.value });
+  saveState();
+  render();
+};
+
+for (const btn of document.querySelectorAll('.preset-btn[data-preset]')) {
+  btn.onclick = () => {
+    const p = PRESETS[btn.dataset.preset];
+    if (!p) return;
+    state = normalizeConfig({ ...state, ...p });
+    syncInputsFromState();
+    saveState();
+    render();
+  };
+}
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  const res = calculateParcel(state);
+  const sel = res.selected;
+  const spec = CARRIERS[sel.carrierId];
+  const roundLabel = res.config.rounding === 'ceil' ? t.roundCeil : res.config.rounding === 'half' ? t.roundHalf : t.roundExact;
+  const statusStr = sel.reasons.length
+    ? sel.reasons.map(r => formatReason(r, spec, t)).join('; ')
+    : t.statusOk;
+  const billedStr = res.config.rounding === 'exact'
+    ? fmtKg(sel.billedKg, 2)
+    : res.config.rounding === 'half'
+      ? fmtKg(sel.billedKg, 1)
+      : String(sel.billedKg);
+  const text = t.summaryTemplate
+    .replaceAll('{carrier}', sel.carrierName)
+    .replaceAll('{rounding}', roundLabel)
+    .replaceAll('{l}', String(res.metrics.lengthCm))
+    .replaceAll('{w}', String(res.metrics.widthCm))
+    .replaceAll('{h}', String(res.metrics.heightCm))
+    .replaceAll('{girth}', res.metrics.girthPlusLenCm.toFixed(0))
+    .replaceAll('{scale}', fmtKg(sel.scaleKg, 2))
+    .replaceAll('{vol}', fmtKg(sel.volKg, 2))
+    .replaceAll('{billed}', billedStr)
+    .replaceAll('{status}', statusStr);
+
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+      return;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? t.copied : t.copyFallback);
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('printBtn').onclick = () => {
+  if (typeof window.print === 'function') window.print();
+};
+
+el('resetBtn').onclick = () => {
+  const t = messages[currentLang()];
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig({ ...state, lengthCm: 0, widthCm: 0, heightCm: 0, weightKg: 0, extraFeeMxn: 0 });
+  syncInputsFromState();
+  saveState();
+  render();
+  showToast(t.resetDone, { canUndo: true, durationMs: 3600 });
+};
+
+if (toastUndo) {
+  toastUndo.onclick = () => {
+    if (!lastUndoSnapshot) return;
+    state = normalizeConfig(lastUndoSnapshot);
+    lastUndoSnapshot = null;
+    syncInputsFromState();
+    saveState();
+    render();
+    toast.classList.remove('show', 'has-action');
+    toastUndo.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  };
+}
+
+syncInputsFromState();
+translate();
 </script>
 </body>
 </html>

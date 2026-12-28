@@ -9,6 +9,7 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const calc = createRequire(import.meta.url)('../calc.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -19,17 +20,91 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('(A)-class MX-only es + en languages, R127 header rule, and primary language fallback', () => {
+  assert.deepEqual(Object.keys(messages).sort(), ['en', 'es']);
   for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(), lang + ' ' + field);
+    for (const [, field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field], lang + ' ' + field);
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+  assert.equal(detectLanguage(['es-MX', 'en-US']), 'es');
+  assert.equal(detectLanguage(['es-419', 'en']), 'es');
+  assert.equal(detectLanguage(['en-GB', 'es']), 'en');
+  assert.equal(detectLanguage(['pl-PL', 'es']), 'en');
+  assert.equal(detectLanguage(['zh-TW', 'es']), 'en');
+  assert.equal(detectLanguage([], 'es-MX'), 'es');
+  assert.equal(detectLanguage([], ''), 'en');
+  const html = read('index.html');
+  assert.match(html, /<html[^>]*data-region="MX"/);
+  const headerHtml = /<header\b[\s\S]*?<\/header>/i.exec(html)?.[0] || '';
+  assert.doesNotMatch(headerHtml, /id="language"/, 'R127: #language must not be placed in <header>');
+  assert.match(html, /<dialog\b[^>]*aria-labelledby="guide"[\s\S]*?id="language"[\s\S]*?<\/dialog>/);
+  assert.match(html, /id="lawReviewBanner"/);
+});
+
+test('LAW_META, DST-safe UTC review check, volumetric formula, and oversize thresholds', () => {
+  assert.equal(calc.LAW_META.region, 'MX');
+  assert.equal(calc.LAW_META.taxYear, '2025-2026');
+  assert.ok(calc.LAW_META.effectiveFrom && calc.LAW_META.reviewDue);
+  assert.ok(calc.LAW_META.authority && calc.LAW_META.officialUrl.startsWith('https://'));
+  assert.equal(calc.isLawReviewDue('2026-12-28'), false);
+  assert.equal(calc.isLawReviewDue('2027-01-01'), false);
+  assert.equal(calc.isLawReviewDue('2027-01-02'), true);
+
+  // Standard parcel 45 x 35 x 25 / 5000 = 7.875 -> 7.875 kg -> ceil 8 kg
+  const std = calc.calculateParcel({
+    carrier: 'estafeta', lengthCm: 45, widthCm: 35, heightCm: 25, weightKg: 3.5, guideKg: 5, extraFeeMxn: 45.5, rounding: 'ceil'
+  });
+  assert.equal(std.selected.volGrams, 7875);
+  assert.equal(std.selected.billedKg, 8);
+  assert.equal(std.selected.winner, 'volumetric');
+  assert.equal(std.selected.level, 'ok');
+  assert.equal(std.selected.guideStatus, 'over');
+  assert.equal(std.selected.excessBillableKg, 3);
+  assert.equal(std.selected.surchargeCentavos, 13650); // 3 * 45.50 MXN = 136.50 MXN
+
+  // Exact integer kg boundary (50 x 50 x 10 / 5000 = 5.000 kg exact)
+  const exact5 = calc.calculateParcel({ carrier: 'estafeta', lengthCm: 50, widthCm: 50, heightCm: 10, weightKg: 5, guideKg: 5 });
+  assert.equal(exact5.selected.volGrams, 5000);
+  assert.equal(exact5.selected.billedKg, 5);
+  assert.equal(exact5.selected.winner, 'tie');
+  assert.equal(exact5.selected.guideStatus, 'within');
+
+  // 1 gram over 5 kg boundary -> rounds up to 6 kg
+  const over5 = calc.calculateParcel({ carrier: 'estafeta', lengthCm: 50, widthCm: 50, heightCm: 10, weightKg: 5.001, guideKg: 5 });
+  assert.equal(over5.selected.billedKg, 6);
+  assert.equal(over5.selected.guideStatus, 'over');
+
+  // FedEx MX 2nd side > 76 cm Additional Handling vs Estafeta OK
+  const box80 = calc.calculateParcel({ carrier: 'fedex', lengthCm: 90, widthCm: 80, heightCm: 10, weightKg: 5 });
+  assert.equal(box80.carriers.fedex.level, 'warn');
+  assert.ok(box80.carriers.fedex.reasons.includes('oversizeSecondSide'));
+  assert.equal(box80.carriers.estafeta.level, 'ok');
+
+  // Oversize girth L + 2(W+H) > 300 cm (125 + 2*(60+40) = 325 cm)
+  const girthOver = calc.calculateParcel({ carrier: 'estafeta', lengthCm: 125, widthCm: 60, heightCm: 40, weightKg: 8 });
+  assert.equal(girthOver.carriers.estafeta.level, 'over');
+  assert.ok(girthOver.carriers.estafeta.reasons.includes('oversizeGirth'));
+
+  // 0.5 kg step rounding excess calculation & billedGrams heavyHandling check
+  const halfStep = calc.calculateParcel({
+    carrier: 'estafeta', lengthCm: 30, widthCm: 30, heightCm: 30, weightKg: 5.5, guideKg: 5, extraFeeMxn: 40, rounding: 'half'
+  });
+  assert.equal(halfStep.selected.billedKg, 5.5);
+  assert.equal(halfStep.selected.excessBillableKg, 0.5);
+  assert.equal(halfStep.selected.surchargeCentavos, 2000); // 0.5 kg * 40 MXN = 20.00 MXN
+
+  const fedexCeilHeavy = calc.calculateParcel({
+    carrier: 'fedex', lengthCm: 40, widthCm: 30, heightCm: 20, weightKg: 31.2, rounding: 'ceil'
+  });
+  assert.equal(fedexCeilHeavy.selected.billedKg, 32);
+  assert.equal(fedexCeilHeavy.selected.level, 'warn');
+  assert.ok(fedexCeilHeavy.selected.reasons.includes('heavyHandling'));
+
+  // Zero / negative / NaN resilience
+  const zero = calc.calculateParcel({ lengthCm: -10, widthCm: NaN, heightCm: 0, weightKg: -5, guideKg: 0 });
+  assert.equal(zero.selected.billedKg, 0);
+  assert.equal(zero.selected.level, 'ok');
 });
 
 test('one portable file with same version and full license', () => {
@@ -107,9 +182,9 @@ test('Help distinguishes browser and installed updates from fixed offline files'
     assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
+  assert.equal(messages.es.checkUpdate, 'Buscar e instalar actualizaciones');
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
+  assert.match(messages.es.fixedVersion, /nunca se actualiza solo/);
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {
@@ -200,12 +275,9 @@ test('reserve extra space below the top inset', () => {
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
 });
 
-test('localized public directory names', t => {
+test('localized public directory names', () => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  if (Object.values(names).every(name => name === '')) {
-    return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
-  }
+  assert.equal(Object.keys(names).length, 18);
   validateDirectoryNames(names);
 });
 

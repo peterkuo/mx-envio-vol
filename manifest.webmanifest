@@ -1,6 +1,6 @@
 {
-  "name": "mx-envio-vol",
-  "short_name": "mx-envio-vol",
+  "name": "MX Parcel Vol Weight Calc",
+  "short_name": "MX Vol Weight",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

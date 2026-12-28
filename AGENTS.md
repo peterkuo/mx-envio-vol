@@ -22,4 +22,7 @@
 
 ## 本專案特有需求
 
-由接手 AI 依需求填入。
+- **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，ISO 3166-1 alpha-2 `data-region="MX"`（Mexico），涵蓋 Estafeta / FedEx MX / DHL MX / Paquetexpress 國內體積重（`L×W×H÷5000`）與超規／超重提示。
+- **語系政策**：Beta 期產品 UI 提供 `[es, en]`（其他首選語系回退 `en`），`#language` 依 R127 收進「？」頂端，轉正式版摘 `Beta` 前須補齊全 18 語系 UI 與 Persona QA；`tools/directory-names.json` 維持全 18 語系名稱並標註 MX 地區。
+- **法規／費率常數（R130）**：`calc.js` 導出 `LAW_META`（`region: 'MX'`、`taxYear: '2025-2026'`、`reviewDue: '2027-01-01'`），超過 `reviewDue` 自動顯示 `#lawReviewBanner` 黃條並維持開放試算；結果區與「？」內皆備齊免責三要素。
+- **分享歸類（R053）**：純個人試算工具，將 `#share` 放「？」頂端、`#moreApps` 放「？」底部，主頁保留即時「複製摘要」與「A4 列印」。

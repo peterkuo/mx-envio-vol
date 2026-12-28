@@ -1,8 +1,8 @@
 'use strict';
 
-// Adapt this guard when replacing the counter. Preserve any work in progress.
+// Calculator state is saved immediately on input; safe to apply updates when not in demo mode.
 function canApplyUpdate() {
-  return count === 0;
+  return typeof count !== 'undefined' ? count === 0 : true;
 }
 
 const fromWebApps = (typeof window !== 'undefined' && window.__fromWebApps === true) ||

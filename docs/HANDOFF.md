@@ -58,3 +58,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs mx-envio-vol
 - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs mx-envio-vol --strict`：PASS（0 error, 0 warn）
 - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs mx-envio-vol`：PASS（8/8 gates）
 - 無頭 Edge CDP 實機截圖巡檢（`1280×800` 桌機 `shRatio=1.00` + `390×844` 手機雙分頁 `shRatio=1.36/1.00` + 頂列 `44px`）：0 console/page errors、0 水平溢位、全按鈕 ≥ 44×44px。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-28T01:15:41.585Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/mx-envio-vol（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/mx-envio-vol/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs mx-envio-vol --sync --queue` 投遞至 `webApps` 待合批收錄。
